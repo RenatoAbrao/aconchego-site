@@ -34,12 +34,26 @@
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
     heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.8 12 4.5l8 6.3V20h-5.2v-5.5H9.2V20H4z"/></svg>',
+    hanger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6.2a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V10l8.3 6.1c.8.6.4 1.9-.6 1.9H4.3c-1 0-1.4-1.3-.6-1.9L12 10"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>'
   };
 
   /* estrelinhas decorativas: [top, left, tamanho, cor, atraso] */
   const sparks = list => list.map(([t, l, s = 14, c = '', d = 0]) =>
     `<span class="spark ${c ? 'spark--' + c : ''}" style="top:${t};left:${l};width:${s}px;height:${s}px;animation-delay:${d}s" aria-hidden="true">${ICON.spark}</span>`).join('');
+
+  /* estrelinhas que sobem devagar pelo fundo */
+  const floaters = (n, cls = '') => `<div class="floaters ${cls}" aria-hidden="true">${Array.from({ length: n }, (_, i) => {
+    const s = 6 + Math.random() * 9;
+    return `<span style="left:${((i + .5) * 100 / n + Math.random() * 8 - 4).toFixed(1)}%;width:${s.toFixed(0)}px;height:${s.toFixed(0)}px;animation-duration:${(11 + Math.random() * 9).toFixed(1)}s;animation-delay:${(-Math.random() * 18).toFixed(1)}s">${ICON.spark}</span>`;
+  }).join('')}</div>`;
+
+  /* faixa de texto correndo (duas cópias para emendar sem pulo) */
+  const marquee = (items, cls = '') => {
+    const group = items.concat(items).map(t => `<span>${t}</span><i aria-hidden="true">✦</i>`).join('');
+    return `<div class="marquee ${cls}"><div class="marquee__track"><div class="marquee__group">${group}</div><div class="marquee__group" aria-hidden="true">${group}</div></div></div>`;
+  };
 
   /* ================================================== imagens provisórias */
   const svgUri = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -88,13 +102,11 @@
     if (found) found.qty = Math.min(20, found.qty + qty);
     else cart.push({ key, id, sel, qty });
     saveCart();
-    const b = $('#cartBtn');
-    b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+    ['#cartBtn', '#tabCart'].forEach(s => { const b = $(s); if (!b) return; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); });
   }
   function updateCartBadge() {
-    const n = cartCount(), el = $('#cartCount');
-    el.textContent = n;
-    el.hidden = n === 0;
+    const n = cartCount();
+    ['#cartCount', '#tabCount'].forEach(s => { const el = $(s); if (el) { el.textContent = n; el.hidden = n === 0; } });
   }
   const selText = sel => Object.entries(sel || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
 
@@ -145,7 +157,8 @@
   }
   function renderChrome() {
     const s = S();
-    $('#announce').textContent = s.announcement || '';
+    const ann = String(s.announcement || '').split(/\s*✦\s*/).map(t => t.trim()).filter(Boolean);
+    $('#announce').innerHTML = ann.length ? marquee(ann.map(esc)) : '';
     $('#menuBtn').innerHTML = ICON.menu;
     $('#logo').innerHTML = `<span class="logo__name">${esc(s.storeName)}</span><span class="logo__tag">${esc(s.logoTag || '')}</span>${sparks([['2px', '100%', 11, '', 0], ['58%', '-6px', 8, 'verde', 1.6]])}`;
     const ig = $('#igTop');
@@ -163,6 +176,13 @@
     const wa = $('#waFloat');
     wa.href = waUrl(s.whatsappMessage);
     wa.innerHTML = `${ICON.wa}<span>Comprar no WhatsApp</span>`;
+
+    $('#tabbar').innerHTML = `
+      <a href="#/" data-tab="home"><span class="ico">${ICON.home}</span><span>Início</span></a>
+      <a href="#/colecoes" data-tab="colecoes"><span class="ico">${ICON.hanger}</span><span>Coleções</span></a>
+      <button type="button" id="tabCart"><span class="ico">${ICON.bag}<i class="tabbar__count" id="tabCount" hidden>0</i></span><span>Sacola</span></button>
+      <a href="${waUrl(s.whatsappMessage)}" class="tabbar__wa" target="_blank" rel="noopener"><span class="ico">${ICON.wa}</span><span>WhatsApp</span></a>`;
+    $('#tabCart').addEventListener('click', () => { renderDrawer(); openPanel($('#cartDrawer')); });
 
     const year = new Date().getFullYear();
     $('#footer').innerHTML = `
@@ -297,6 +317,7 @@
       title: s.tagline,
       html: `
       <section class="hero">
+        ${floaters(9)}
         ${sparks([['14%', '6%', 14, '', 0], ['70%', '3%', 9, 'nude', 1.2], ['22%', '48%', 11, 'nude', 2.4], ['84%', '52%', 8, '', 3.1], ['8%', '92%', 11, '', .6]])}
         <div class="wrap hero__grid">
           <div>
@@ -315,7 +336,9 @@
         </div>
       </section>
 
-      <section class="section" id="colecoes" style="padding-top:24px;scroll-margin-top:150px">
+      ${marquee([...store.categories.map(c => esc(c.name)), `<em>${esc(s.tagline)}</em>`], 'ribbon')}
+
+      <section class="section" id="colecoes" style="scroll-margin-top:120px">
         <div class="wrap">
           <div class="section-head"><span class="eyebrow">Coleções</span><h2>Escolha o seu <em>jeito de estar em casa</em></h2></div>
           <div class="cats">
@@ -327,15 +350,17 @@
                 <span class="link-arrow">Ver coleção</span>
               </a>`).join('')}
           </div>
+          <div class="swipe-hint" aria-hidden="true">Deslize para ver <span>→</span></div>
         </div>
       </section>
 
       ${s.manifesto ? `
       <section class="manifesto">
+        ${floaters(8)}
         ${sparks([['20%', '10%', 14, '', 0], ['72%', '16%', 9, '', 1.4], ['26%', '86%', 11, '', 2.2], ['70%', '90%', 13, '', 3]])}
         <div class="wrap">
           <span class="eyebrow">${esc(s.storeName)}</span>
-          <blockquote>${esc(s.manifesto)}</blockquote>
+          <blockquote class="words">${esc(s.manifesto).split(/\s+/).map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ')}</blockquote>
           ${signature()}
         </div>
       </section>` : ''}
@@ -374,6 +399,7 @@
       <section class="section" style="padding-top:0">
         <div class="wrap">
           <div class="insta">
+            ${floaters(7)}
             ${sparks([['18%', '8%', 14, '', 0], ['70%', '14%', 9, 'nude', 1], ['24%', '88%', 11, 'nude', 2], ['76%', '82%', 13, '', 2.8]])}
             <span class="insta__handle">@${esc(s.instagram)}</span>
             <h2>${esc(s.instagramTitle)}</h2>
@@ -459,16 +485,44 @@
       const root = $('#app');
       const updateWa = () => {
         const s = selText(sel);
-        $('#waBtn').href = waUrl(`Olá! Tenho interesse no *${p.name}*${s ? ' (' + s + ')' : ''}${qty > 1 ? ' — ' + qty + ' unidades' : ''} — ${brl(p.price)}\n${location.href.split('#')[0]}#/produto/${p.id}`);
+        const url = waUrl(`Olá! Tenho interesse no *${p.name}*${s ? ' (' + s + ')' : ''}${qty > 1 ? ' — ' + qty + ' unidades' : ''} — ${brl(p.price)}\n${location.href.split('#')[0]}#/produto/${p.id}`);
+        $$('#waBtn, #buybarWa').forEach(a => { a.href = url; });
       };
+
+      // celular: barra fixa com preço e botão de compra
+      const bar = $('#buybar');
+      bar.innerHTML = `<div class="buybar__info"><small>${esc(p.name)}</small>${priceHtml(p)}</div>
+        ${p.soldOut ? '' : `<button type="button" class="btn btn--primary" id="buybarAdd">${ICON.bag} Adicionar</button>`}
+        <a class="btn btn--wa buybar__wa" id="buybarWa" target="_blank" rel="noopener" href="#" aria-label="Comprar pelo WhatsApp">${ICON.wa}</a>`;
+      bar.hidden = false;
+      document.body.classList.add('has-buybar');
+      const barAdd = $('#buybarAdd');
+      if (barAdd) barAdd.addEventListener('click', () => $('#addBtn').click());
       updateWa();
+
+      // fotos: toque nas miniaturas ou deslize o dedo na foto principal
+      let cur = 0;
+      const showImg = i => {
+        cur = (i + imgs.length) % imgs.length;
+        const main = $('#mainImg');
+        main.src = imgs[cur];
+        main.classList.remove('swap'); void main.offsetWidth; main.classList.add('swap');
+        $$('[data-img]').forEach(b => b.classList.toggle('active', +b.dataset.img === cur));
+      };
+      if (imgs.length > 1) {
+        let x0 = null;
+        const gm = $('.gallery__main');
+        gm.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+        gm.addEventListener('touchend', e => {
+          if (x0 === null) return;
+          const dx = e.changedTouches[0].clientX - x0;
+          x0 = null;
+          if (Math.abs(dx) > 40) showImg(cur + (dx < 0 ? 1 : -1));
+        });
+      }
       root.addEventListener('click', e => {
         const t = e.target.closest('[data-img]');
-        if (t) {
-          $('#mainImg').src = imgs[+t.dataset.img];
-          $$('[data-img]').forEach(b => b.classList.toggle('active', b === t));
-          return;
-        }
+        if (t) { showImg(+t.dataset.img); return; }
         const v = e.target.closest('.opt [data-v]');
         if (v) {
           const box = v.closest('.opt');
@@ -491,6 +545,7 @@
         if (missing.length) {
           opts.forEach((o, i) => { if (!sel[o.name]) $(`.opt[data-opt="${i}"]`).classList.add('error'); });
           toast(`Escolha: ${missing.map(o => o.name.toLowerCase()).join(' e ')}`);
+          $('.opt.error').scrollIntoView({ behavior: 'smooth', block: 'center' });
           return;
         }
         addToCart(p.id, { ...sel }, qty);
@@ -739,6 +794,8 @@
     const path = currentPath();
     onCartChange = null;
     closePanels();
+    $('#buybar').hidden = true;
+    document.body.classList.remove('has-buybar');
     let m, v;
     if (path === '/' || path === '/colecoes') v = viewHome();
     else if (path === '/lancamentos') { navigate('/', true); return; }
@@ -753,12 +810,16 @@
     const fresh = app.cloneNode(false); // remove ouvintes antigos
     app.replaceWith(fresh);
     fresh.innerHTML = v.html;
+    fresh.classList.add('page-in');
     if (v.mount) v.mount();
+    reveal(fresh);
     document.title = `${v.title} | ${S().storeName}`;
     $$('#nav a, #mobileMenu nav a').forEach(a => {
       const h = a.getAttribute('href').replace(/^#/, '');
       a.classList.toggle('active', h === '/' ? path === '/' : path.startsWith(h));
     });
+    const tab = path === '/' ? 'home' : (path === '/colecoes' || path.startsWith('/colecao/')) ? 'colecoes' : '';
+    $$('#tabbar [data-tab]').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
     scrollForPath(path, false);
     track('page_view', { page_path: '/' + path.replace(/^\//, '') });
   }
@@ -776,6 +837,30 @@
     scrollForPath(currentPath(), true);
   });
   window.addEventListener('hashchange', render);
+
+  /* ================================================== animações */
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const io = !calm && 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.12 }) : null;
+  if (io) document.documentElement.classList.add('js-anim');
+  const REVEAL = '.section-head, .cat-card, .card, .perk, .about > *, .insta, .manifesto blockquote, .manifesto .signature, .contact-card, .empty, .page-head .wrap > *';
+  function reveal(root) {
+    if (!io) return;
+    $$(REVEAL, root).forEach(el => {
+      const i = Array.prototype.indexOf.call(el.parentElement.children, el) % 4;
+      el.style.setProperty('--d', (i * 0.09).toFixed(2) + 's');
+      el.classList.add('rv');
+      io.observe(el);
+    });
+  }
+  // cabeçalho mais compacto ao rolar a página
+  let scrolled = false;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (!scrolled && y > 90) { scrolled = true; $('#header').classList.add('scrolled'); }
+    else if (scrolled && y < 30) { scrolled = false; $('#header').classList.remove('scrolled'); }
+  }, { passive: true });
 
   /* ================================================== início */
   (async function boot() {
