@@ -1,4 +1,4 @@
-# Aconchego · Homewear e Lifestyle — by Débora Abrão
+# Aconchego · Pijamas & Homewear — by Débora Abrão
 
 Anotações do projeto, para retomar o trabalho sem precisar procurar nada.
 Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
@@ -42,19 +42,23 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 
 ## Marca
 
-- **Nome:** "Aconchego". Abaixo, em letras pequenas: "Homewear e Lifestyle". Slogan: "O prazer de estar em casa". Assinatura: "by Débora Abrão".
-- **Paleta (usar só estas):** #F5EFE9, #E8DDD1, #D9B9B1, #C6AE96, #72584D, #657568.
+- **Nome:** "Aconchego". Abaixo, em letras pequenas: "Pijamas & Homewear". Slogan: "O prazer de estar em casa". Assinatura: "by Débora Abrão".
+- **Paleta:** #F5EFE9, #E8DDD1, #D9B9B1, #C6AE96, #72584D, #657568. **O verde (#657568) é a cor predominante.** Azul-bebê (#C9DCEB) só como brilho do céu (luas, estrelas, itálico do título).
+- **Visual:** céu verde com toque de azul-bebê no topo, no manifesto e nos cabeçalhos de página, com luas balançando e estrelas cadentes. Sempre minimalista.
+- **Início:** as coleções aparecem logo de cara, sobrepostas ao céu do topo.
 - **Fontes:** Cormorant Garamond (nome e títulos), Great Vibes (só a assinatura), Jost (textos).
 - **Tom:** minimalista e romântico, com empoderamento feminino.
 - **Coleções no site:** Mãe & Filha, Românticos, Clássicos e Estampas de Bichinhos. Infantil e Pantufas estão **ocultas, não apagadas**: para voltarem, basta marcar "Mostrar no site" no painel.
 - A seção de lançamentos/novidades foi removida a pedido.
+- **Cupom:** ACONCHEGO27, 5% na primeira compra, editável em *Cupom, contato & anúncios*. Fica em `settings.coupon` no `dados/loja.json`. O site bloqueia o segundo uso só no mesmo aparelho (localStorage); o cupom vai escrito no pedido do WhatsApp para a Débora conferir.
+- **Identidade visual:** PDF e imagens das redes em `identidade-visual/` (só no computador, fora do Git). Para gerar de novo: `node identidade-visual/fonte/gerar.mjs`.
 
 ## Pendências
 
-- [ ] Trocar o WhatsApp provisório (5562999999999) e o Instagram provisório (@aconchegohomewear) em *Contato & anúncios*.
+- [ ] Trocar o WhatsApp provisório (5562999999999) e o Instagram provisório (@aconchegohomewear) em *Cupom, contato & anúncios*.
 - [ ] Conferir a tabela de frete com os preços reais dos Correios saindo do CEP da loja.
 - [ ] Cadastrar as fotos reais dos produtos e a foto do destaque principal.
-- [ ] Configurar o Google Ads (ID AW-… e rótulo da conversão) em *Contato & anúncios*.
+- [ ] Configurar o Google Ads (ID AW-… e rótulo da conversão) em *Cupom, contato & anúncios*.
 - [ ] (Opcional) Domínio próprio, por exemplo www.aconchego.com.br, ligado ao GitHub Pages.
 
 ## Histórico

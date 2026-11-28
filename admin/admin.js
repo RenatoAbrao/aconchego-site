@@ -203,7 +203,7 @@
   /* ---------------------------------------------------------- estrutura */
   const TABS = [
     ['produtos', 'Produtos'], ['categorias', 'Categorias'], ['textos', 'Textos & fotos'],
-    ['frete', 'Frete & entrega'], ['contato', 'Contato & anúncios'], ['acesso', 'Acesso']
+    ['frete', 'Frete & entrega'], ['contato', 'Cupom, contato & anúncios'], ['acesso', 'Acesso']
   ];
   function renderApp() {
     root.innerHTML = `
@@ -293,6 +293,7 @@
     s.whatsapp = String(s.whatsapp || '').replace(/\D/g, '');
     s.instagram = String(s.instagram || '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/.*$/, '');
     s.freeShippingOver = num(s.freeShippingOver);
+    if (s.coupon) { s.coupon.code = String(s.coupon.code || '').trim().toUpperCase().replace(/\s+/g, ''); s.coupon.percent = num(s.coupon.percent); }
     return s;
   }
   function settingsTab(el, html, message) {
@@ -684,7 +685,7 @@
       <div class="card-a"><h3>Marca</h3><p class="hint">Nome e frases que aparecem no topo e no rodapé.</p>
         <div class="grid-a">
           ${sField('storeName', 'Nome da loja')}
-          ${sField('logoTag', 'Texto abaixo do nome', { placeholder: 'Homewear e Lifestyle' })}
+          ${sField('logoTag', 'Texto abaixo do nome', { placeholder: 'Pijamas & Homewear' })}
           ${sField('tagline', 'Slogan', { full: true })}
           ${sField('signature', 'Assinatura (aparece como “by …”)', { placeholder: 'Débora Abrão', hint: 'Deixe vazio para esconder a assinatura.' })}
           ${sField('announcement', 'Faixa de aviso (topo do site)', { hint: 'Deixe vazio para esconder a faixa.' })}
@@ -695,10 +696,10 @@
           ${sField('heroEyebrow', 'Chamada pequena', { placeholder: 'Aconchego by Débora Abrão' })}
           ${sField('heroTitle', 'Título', { hint: 'Ex.: O prazer de *estar em casa*' })}
           ${sField('heroText', 'Texto', { full: true, type: 'textarea' })}
-          ${sImage('heroImage', 'Foto do destaque', 'Foto vertical fica mais bonita (o recorte é em arco).')}
+          ${sImage('heroImage', 'Foto da seção “Nossa história”', 'Aparece na seção “Nossa história” da página inicial.')}
         </div>
       </div>
-      <div class="card-a"><h3>Manifesto</h3><p class="hint">Frase de destaque na faixa marrom da página inicial. Deixe vazio para esconder.</p>
+      <div class="card-a"><h3>Manifesto</h3><p class="hint">Frase de destaque na faixa verde (céu) da página inicial. Deixe vazio para esconder.</p>
         <div class="grid-a">${sField('manifesto', 'Frase', { full: true, type: 'textarea', rows: 2 })}</div>
       </div>
       <div class="card-a"><h3>Sobre a loja</h3>
@@ -771,7 +772,14 @@
   /* ---------------------------------------------------------- contato */
   function tabContact(el) {
     settingsTab(el, () => `
-      <div class="panel__head"><div><h2>Contato & anúncios</h2><p>WhatsApp de vendas, Instagram e rastreamento do Google Ads.</p></div></div>
+      <div class="panel__head"><div><h2>Cupom, contato & anúncios</h2><p>Cupom de desconto, WhatsApp de vendas, Instagram e rastreamento do Google Ads.</p></div></div>
+      <div class="card-a"><h3>Cupom de primeira compra</h3><p class="hint">O cupom aparece no topo do site, na sacola e no produto. A cliente aplica no checkout e o desconto vai escrito no pedido do WhatsApp. O site bloqueia o segundo uso no mesmo aparelho; confira no WhatsApp se é mesmo a primeira compra.</p>
+        <div class="grid-a">
+          ${sField('coupon.active', 'Cupom ativo', { type: 'checkbox', full: true })}
+          ${sField('coupon.code', 'Código do cupom', { placeholder: 'ACONCHEGO27' })}
+          ${sField('coupon.percent', 'Desconto (%)', { type: 'number', hint: 'Aplicado sobre os produtos, sem contar o frete.' })}
+        </div>
+      </div>
       <div class="card-a"><h3>WhatsApp de vendas</h3><p class="hint">Todos os botões “Comprar” e o pedido final vão para este número.</p>
         <div class="grid-a">
           ${sField('whatsapp', 'Número com DDI e DDD', { placeholder: '5562999999999', hint: 'Só números: 55 + DDD + número. Ex.: 5562988887777' })}

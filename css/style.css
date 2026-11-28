@@ -603,3 +603,128 @@ a, button, label { touch-action: manipulation; }
 /* campo de quantidade sem caixa própria */
 .qty input[type=number] { width: 34px; padding: 0; border: 0; background: none; box-shadow: none; border-radius: 0; }
 .qty--sm input[type=number] { width: 26px; }
+
+/* =========================================================
+   Céu verde com toque de azul-bebê · verde como cor principal
+   ========================================================= */
+:root {
+  --ceu: #C9DCEB;          /* azul-bebê, só em brilhos e detalhes do céu */
+  --sky: radial-gradient(110% 85% at 85% -10%, rgba(201, 220, 235, .42), transparent 60%),
+         radial-gradient(80% 70% at 0% 110%, rgba(201, 220, 235, .22), transparent 60%),
+         linear-gradient(180deg, #5E6E62 0%, #657568 50%, #6E8183 100%);
+}
+h1 em, h2 em, h3 em { color: var(--verde); }
+.logo__name { color: var(--verde); }
+.logo__tag { color: var(--marrom); }
+.spark--ceu { color: var(--ceu); }
+.spark--creme { color: var(--bg); }
+
+/* ---------- céu ---------- */
+.sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.sky .spark { opacity: .8; }
+.moon { position: absolute; display: block; color: var(--bg); filter: drop-shadow(0 0 14px rgba(201, 220, 235, .55)); animation: sway 9s ease-in-out infinite alternate; }
+.moon svg { width: 100%; height: 100%; display: block; }
+.moon--1 { width: 74px; height: 74px; top: 14%; right: 9%; }
+.moon--2 { width: 30px; height: 30px; top: 62%; left: 7%; color: var(--ceu); animation-duration: 7s; animation-delay: -3s; }
+.moon--3 { width: 18px; height: 18px; top: 22%; left: 30%; color: var(--ceu); opacity: .8; animation-duration: 11s; animation-delay: -6s; }
+@keyframes sway {
+  0% { transform: translate(0, 0) rotate(-8deg); }
+  50% { transform: translate(6px, -10px) rotate(4deg); }
+  100% { transform: translate(-4px, 6px) rotate(10deg); }
+}
+.shoot { position: absolute; width: 130px; height: 1.5px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, rgba(245, 239, 233, 0), rgba(245, 239, 233, .95));
+  transform-origin: 100% 50%; animation: shoot 9s ease-in infinite; }
+.shoot::after { content: ''; position: absolute; right: -2px; top: -2px; width: 5px; height: 5px; border-radius: 50%; background: var(--bg); box-shadow: 0 0 8px 2px rgba(201, 220, 235, .9); }
+.shoot--1 { top: 8%; left: 78%; animation-delay: 1s; }
+.shoot--2 { top: 4%; left: 42%; animation-delay: 4.2s; animation-duration: 11s; }
+.shoot--3 { top: 30%; left: 96%; animation-delay: 7s; animation-duration: 10s; }
+.shoot--4 { top: 12%; left: 22%; animation-delay: 9.5s; animation-duration: 13s; }
+@keyframes shoot {
+  0% { transform: rotate(150deg) translateX(0); opacity: 0; }
+  2% { opacity: 1; }
+  12% { transform: rotate(150deg) translateX(-460px); opacity: 0; }
+  100% { transform: rotate(150deg) translateX(-460px); opacity: 0; }
+}
+
+/* ---------- destaque principal ---------- */
+.hero--sky { background: var(--sky); color: var(--bg); text-align: center; }
+.hero__inner { position: relative; z-index: 1; padding-top: 58px; padding-bottom: 150px; display: flex; flex-direction: column; align-items: center; }
+.hero--sky .eyebrow { color: var(--nude-soft); }
+.hero--sky .eyebrow::before { color: var(--ceu); }
+.hero--sky h1 { color: var(--bg); font-size: clamp(40px, 5.6vw, 70px); margin: 16px 0 14px; }
+.hero--sky h1 em { color: var(--ceu); display: inline; }
+.hero--sky .lead { color: rgba(245, 239, 233, .88); margin: 0 auto; max-width: 58ch; }
+.hero__inner > * { animation: up 1s cubic-bezier(.2, .7, .2, 1) both; }
+.hero__inner > :nth-child(2) { animation-delay: .12s; }
+.hero__inner > :nth-child(3) { animation-delay: .24s; }
+.hero__inner > :nth-child(4) { animation-delay: .36s; }
+.hero__inner > :nth-child(5) { animation-delay: .48s; }
+.coupon-pill { margin-top: 26px; display: inline-flex; align-items: center; gap: 12px; padding: 9px 10px 9px 20px; border-radius: 999px; border: 1px dashed rgba(245, 239, 233, .6); background: rgba(245, 239, 233, .1); color: var(--bg); font-size: 13px; letter-spacing: .06em; transition: background .25s, transform .25s; }
+.coupon-pill:hover { background: rgba(245, 239, 233, .18); transform: translateY(-1px); }
+.coupon-pill b { background: var(--bg); color: var(--verde); padding: 6px 14px; border-radius: 999px; letter-spacing: .14em; font-weight: 600; }
+.coupon-pill small { font-size: 11px; opacity: .75; letter-spacing: .1em; text-transform: uppercase; padding-right: 8px; }
+.hero__hint { margin-top: 28px; font-size: 11.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--nude-soft); display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+.hero__hint span { animation: drop 1.8s ease-in-out infinite; font-size: 15px; }
+@keyframes drop { 50% { transform: translateY(5px); } }
+
+/* coleções subindo por cima do céu: aparecem logo de cara */
+.cats-section { position: relative; z-index: 2; margin-top: -118px; padding-top: 0; }
+.cats-section .cat-card__img { box-shadow: 0 18px 36px -22px rgba(60, 70, 62, .55); }
+
+/* ---------- manifesto e cabeçalhos de página também viram céu ---------- */
+.manifesto { background: var(--sky); }
+.manifesto .eyebrow::before { color: var(--ceu); }
+.manifesto .spark { color: inherit; opacity: .8; }
+.page-head { background: var(--sky); color: var(--bg); margin-bottom: 36px; padding: 50px 0 46px; }
+.page-head .wrap { position: relative; z-index: 1; }
+.page-head .eyebrow { color: var(--nude-soft); }
+.page-head h1 { color: var(--bg); }
+.page-head h1 em { color: var(--ceu); }
+.page-head p { color: rgba(245, 239, 233, .86); }
+.page-head .chip { background: rgba(245, 239, 233, .12); color: var(--bg); border-color: rgba(245, 239, 233, .35); }
+.page-head .chip:hover, .page-head .chip.active { background: var(--bg); color: var(--verde); border-color: var(--bg); }
+.page-head .btn--primary { background: var(--bg); color: var(--verde); }
+
+/* ---------- verde em mais lugares ---------- */
+.perks { background: var(--verde-soft); }
+.perk__icon { color: var(--verde); }
+.footer { background: var(--verde); border-top: 0; color: var(--bg); }
+.footer .logo__name { color: var(--bg); }
+.footer .logo__tag { color: var(--nude-soft); }
+.footer .signature { color: var(--rosa); }
+.footer p, .footer ul { color: rgba(245, 239, 233, .82); }
+.footer h4 { color: var(--bg); }
+.footer ul a:hover { color: var(--bg); }
+.footer ul svg { color: var(--rosa); }
+.footer__bottom { border-top-color: rgba(245, 239, 233, .2); color: rgba(245, 239, 233, .7); }
+.ribbon em { color: var(--verde); }
+.tabbar .active { color: var(--verde); }
+
+/* ---------- cupom ---------- */
+.coupon-line { display: block; margin-top: 10px; padding: 0; border: 0; background: none; text-align: left; font-size: 13.5px; color: var(--verde); letter-spacing: .02em; }
+.coupon-line b { letter-spacing: .1em; border-bottom: 1px dashed currentColor; }
+.drawer__foot .coupon-line { margin: -6px 0 14px; font-size: 13px; }
+.coupon-form { margin: 16px 0 4px; }
+.coupon-form input { text-transform: uppercase; }
+.coupon-msg { font-size: 13px; color: var(--marrom); margin: 6px 0 0; }
+.coupon-ok { margin-top: 14px; padding: 10px 14px; border-radius: 12px; background: var(--verde-soft); color: var(--verde); font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.coupon-ok button { border: 0; background: none; padding: 0; margin-left: auto; font-size: 12.5px; color: var(--muted); text-decoration: underline; }
+.sum-off { color: var(--verde); }
+
+@media (max-width: 860px) {
+  .hero__inner { padding-top: 60px; padding-bottom: 136px; }
+  .hero--sky h1 { font-size: 42px; }
+  .hero--sky .lead { font-size: 15.5px; }
+  .moon--1 { width: 42px; height: 42px; top: 12px; right: 5%; }
+  .moon--3 { left: 12%; top: 10%; }
+  .coupon-pill { flex-wrap: wrap; justify-content: center; padding: 10px 14px; gap: 8px; }
+  .coupon-pill small { width: 100%; padding: 0; }
+  .cats-section { margin-top: -108px; }
+  .page-head { padding: 40px 0 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon, .shoot, .hero__inner > *, .hero__hint span { animation: none !important; }
+  .shoot { display: none; }
+}

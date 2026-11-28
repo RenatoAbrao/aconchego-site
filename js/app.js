@@ -49,6 +49,14 @@
     return `<span style="left:${((i + .5) * 100 / n + Math.random() * 8 - 4).toFixed(1)}%;width:${s.toFixed(0)}px;height:${s.toFixed(0)}px;animation-duration:${(11 + Math.random() * 9).toFixed(1)}s;animation-delay:${(-Math.random() * 18).toFixed(1)}s">${ICON.spark}</span>`;
   }).join('')}</div>`;
 
+  /* céu: luas balançando, estrelas cadentes e estrelinhas piscando */
+  const MOON = '<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M41 5a27 27 0 1 0 18 42A23 23 0 0 1 41 5z"/></svg>';
+  const sky = (moons = 3, shoots = 4) => `<div class="sky" aria-hidden="true">
+    ${Array.from({ length: moons }, (_, i) => `<span class="moon moon--${i + 1}">${MOON}</span>`).join('')}
+    ${Array.from({ length: shoots }, (_, i) => `<span class="shoot shoot--${i + 1}"></span>`).join('')}
+    ${sparks([['18%', '8%', 12, 'ceu', 0], ['64%', '4%', 8, 'creme', 1.1], ['12%', '38%', 9, 'creme', 2.3], ['72%', '30%', 7, 'ceu', .7], ['26%', '62%', 8, 'creme', 1.8], ['78%', '70%', 11, 'ceu', 2.9], ['40%', '94%', 9, 'creme', .4], ['86%', '90%', 7, 'creme', 3.4]])}
+  </div>`;
+
   /* faixa de texto correndo (duas cópias para emendar sem pulo) */
   const marquee = (items, cls = '') => {
     const group = items.concat(items).map(t => `<span>${t}</span><i aria-hidden="true">✦</i>`).join('');
@@ -109,6 +117,31 @@
     ['#cartCount', '#tabCount'].forEach(s => { const el = $(s); if (el) { el.textContent = n; el.hidden = n === 0; } });
   }
   const selText = sel => Object.entries(sel || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
+
+  /* ---------- cupom de primeira compra (configurado no painel) ---------- */
+  function coupon() {
+    const c = S().coupon;
+    if (!c || c.active === false || !c.code || !(Number(c.percent) > 0)) return null;
+    return { code: String(c.code).trim().toUpperCase(), percent: Number(c.percent), first: c.firstPurchaseOnly !== false };
+  }
+  const couponUsed = () => { const c = coupon(); return !!(c && c.first && localStorage.getItem('cupomUsado') === c.code); };
+  function checkCoupon(code) {
+    const c = coupon();
+    code = String(code || '').trim().toUpperCase();
+    if (!code) return { ok: false, msg: '' };
+    if (!c || code !== c.code) return { ok: false, msg: 'Cupom não encontrado. Confira se digitou certinho.' };
+    if (couponUsed()) return { ok: false, msg: 'Este cupom é válido somente na primeira compra.' };
+    return { ok: true, code: c.code, percent: c.percent };
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-copy-coupon]');
+    const c = coupon();
+    if (!b || !c) return;
+    localStorage.setItem('cupom', c.code);
+    if (navigator.clipboard) navigator.clipboard.writeText(c.code).catch(() => {});
+    toast(`${ICON.check.replace('<svg', '<svg width="18" height="18"')} Cupom ${esc(c.code)} guardado: o desconto entra no checkout`);
+  });
+  const couponLine = () => { const c = coupon(); return c && !couponUsed() ? `<button type="button" class="coupon-line" data-copy-coupon>✦ ${c.percent}% OFF na primeira compra com o cupom <b>${esc(c.code)}</b></button>` : ''; };
 
   /* ---------- google ads ---------- */
   function setupAds() {
@@ -259,6 +292,7 @@
       ${items.length ? `<div class="drawer__foot">
         <div class="row"><span>Subtotal</span><b>${brl(sub)}</b></div>
         <small>${free > 0 ? (sub >= free ? '✦ Você ganhou frete grátis no PAC!' : `Faltam ${brl(free - sub)} para frete grátis no PAC`) : 'Frete calculado na próxima etapa pelo CEP'}</small>
+        ${couponLine()}
         <a class="btn btn--primary btn--block" href="#/checkout">Finalizar compra</a>
         <button class="btn btn--ghost btn--block" data-close>Continuar comprando</button>
       </div>` : ''}`;
@@ -310,37 +344,25 @@
   function viewHome() {
     const s = S();
     const feat = store.products.filter(p => p.featured).slice(0, 4);
-    const heroImg = s.heroImage || heroPlaceholder();
     const mf = store.categories.find(c => c.slug === 'mae-e-filha');
-    const aboutImg = (feat[1] && feat[1].images && feat[1].images[0]) || (mf && catImg(mf)) || heroPlaceholder();
+    const aboutImg = s.heroImage || (feat[1] && feat[1].images && feat[1].images[0]) || (mf && catImg(mf)) || heroPlaceholder();
+    const cp = coupon();
     return {
       title: s.tagline,
       html: `
-      <section class="hero">
-        ${floaters(9)}
-        ${sparks([['14%', '6%', 14, '', 0], ['70%', '3%', 9, 'nude', 1.2], ['22%', '48%', 11, 'nude', 2.4], ['84%', '52%', 8, '', 3.1], ['8%', '92%', 11, '', .6]])}
-        <div class="wrap hero__grid">
-          <div>
-            <span class="eyebrow">${esc(s.heroEyebrow)}</span>
-            <h1>${richTitle(s.heroTitle)}</h1>
-            <p class="lead">${esc(s.heroText)}</p>
-            <div class="hero__actions">
-              <a href="#/colecoes" class="btn btn--primary">Conhecer a coleção</a>
-              <a href="${waUrl(s.whatsappMessage)}" class="btn btn--outline" target="_blank" rel="noopener">${ICON.wa} Comprar no WhatsApp</a>
-            </div>
-          </div>
-          <div class="hero__visual">
-            <div class="arch"><img src="${esc(heroImg)}" alt="${esc(s.storeName)}"></div>
-            ${mf ? `<a href="#/colecao/mae-e-filha" class="hero__badge">${ICON.heart.replace('<svg', '<svg width="20" height="20" style="color:var(--rosa)"')}<span><b>${esc(mf.name)}</b><br>combinando</span></a>` : ''}
-          </div>
+      <section class="hero hero--sky">
+        ${sky(3, 4)}
+        <div class="wrap hero__inner">
+          <span class="eyebrow">${esc(s.heroEyebrow)}</span>
+          <h1>${richTitle(s.heroTitle)}</h1>
+          <p class="lead">${esc(s.heroText)}</p>
+          ${cp && !couponUsed() ? `<button type="button" class="coupon-pill" data-copy-coupon><span>${cp.percent}% OFF na primeira compra</span><b>${esc(cp.code)}</b><small>toque para usar</small></button>` : ''}
+          <a href="#/colecoes" class="hero__hint">Escolha sua coleção <span>↓</span></a>
         </div>
       </section>
 
-      ${marquee([...store.categories.map(c => esc(c.name)), `<em>${esc(s.tagline)}</em>`], 'ribbon')}
-
-      <section class="section" id="colecoes" style="scroll-margin-top:120px">
+      <section class="section cats-section" id="colecoes" style="scroll-margin-top:120px">
         <div class="wrap">
-          <div class="section-head"><span class="eyebrow">Coleções</span><h2>Escolha o seu <em>jeito de estar em casa</em></h2></div>
           <div class="cats">
             ${store.categories.map(c => `
               <a href="#/colecao/${c.slug}" class="cat-card">
@@ -354,22 +376,23 @@
         </div>
       </section>
 
+      ${feat.length ? `
+      <section class="section" style="padding-top:12px">
+        <div class="wrap">
+          <div class="section-head"><span class="eyebrow">Mais amados</span><h2>Os <em>queridinhos</em> da casa</h2></div>
+          ${gridHtml(feat)}
+        </div>
+      </section>` : ''}
+
+      ${marquee([...store.categories.map(c => esc(c.name)), `<em>${esc(s.tagline)}</em>`], 'ribbon')}
+
       ${s.manifesto ? `
       <section class="manifesto">
-        ${floaters(8)}
-        ${sparks([['20%', '10%', 14, '', 0], ['72%', '16%', 9, '', 1.4], ['26%', '86%', 11, '', 2.2], ['70%', '90%', 13, '', 3]])}
+        ${sky(2, 3)}
         <div class="wrap">
           <span class="eyebrow">${esc(s.storeName)}</span>
           <blockquote class="words">${esc(s.manifesto).split(/\s+/).map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ')}</blockquote>
           ${signature()}
-        </div>
-      </section>` : ''}
-
-      ${feat.length ? `
-      <section class="section">
-        <div class="wrap">
-          <div class="section-head"><span class="eyebrow">Mais amados</span><h2>Os <em>queridinhos</em> da casa</h2></div>
-          ${gridHtml(feat)}
         </div>
       </section>` : ''}
 
@@ -416,7 +439,7 @@
 
   function pageHead(eyebrow, title, text, extra = '') {
     return `<section class="page-head">
-      ${sparks([['30%', '10%', 14, '', 0], ['64%', '20%', 9, 'verde', 1.4], ['26%', '86%', 11, 'nude', 2.2], ['70%', '78%', 13, '', 3]])}
+      ${sky(1, 2)}
       <div class="wrap"><span class="eyebrow">${esc(eyebrow)}</span><h1>${title}</h1>${text ? `<p>${esc(text)}</p>` : ''}${extra}</div>
     </section>`;
   }
@@ -456,6 +479,7 @@
           <div class="crumbs"><a href="#/">Início</a> / <a href="#/colecao/${p.category}">${esc(catName(p.category))}</a></div>
           <h1>${esc(p.name)}</h1>
           ${priceHtml(p)}
+          ${couponLine()}
           ${p.description ? `<p class="pdp__desc">${esc(p.description)}</p>` : ''}
           ${opts.map((o, i) => `
             <div class="opt" data-opt="${i}">
@@ -620,6 +644,10 @@
 
     function mount() {
       let ship = null, shipId = '';
+      // cupom: guardado ao tocar no cupom do site, ou digitado aqui
+      let cupom = checkCoupon(localStorage.getItem('cupom') || '');
+      let cupomMsg = '';
+      const discountValue = sub => cupom.ok ? Math.round(sub * cupom.percent) / 100 : 0;
       const cepIn = $('#coCep');
       const fields = ['Name', 'Street', 'Number', 'Complement', 'Neighborhood', 'City', 'Uf', 'Note'];
       const keyOf = k => k.charAt(0).toLowerCase() + k.slice(1);
@@ -631,12 +659,19 @@
         const list = cart.map(i => ({ ...i, p: getProduct(i.id) })).filter(i => i.p);
         const sub = cartSubtotal();
         const opt = ship && ship.options.find(o => o.id === shipId);
-        const total = sub + (opt ? opt.price : 0);
+        const off = discountValue(sub);
+        const total = sub - off + (opt ? opt.price : 0);
+        const hasCoupon = !!coupon();
         $('#summary').innerHTML = `
           <h3>Resumo do <em>pedido</em></h3>
           ${list.map(i => `<div class="sum-item"><img src="${esc(prodImg(i.p))}" alt=""><div>${i.qty}× ${esc(i.p.name)}<small>${esc(selText(i.sel))}</small></div><b>${brl(i.p.price * i.qty)}</b></div>`).join('')}
+          ${hasCoupon ? (cupom.ok
+            ? `<div class="coupon-ok">✦ Cupom <b>${esc(cupom.code)}</b> aplicado: ${cupom.percent}% OFF <button type="button" id="couponRm">remover</button></div>`
+            : `<form class="inline-form coupon-form" id="couponForm"><input type="text" id="couponIn" placeholder="Cupom de desconto" autocapitalize="characters" aria-label="Cupom de desconto"><button class="btn btn--outline" type="submit">Aplicar</button></form>
+               ${cupomMsg ? `<p class="coupon-msg">${esc(cupomMsg)}</p>` : ''}`) : ''}
           <div class="sum-rows">
             <div><span>Subtotal</span><span>${brl(sub)}</span></div>
+            ${off ? `<div class="sum-off"><span>Desconto (${esc(cupom.code)})</span><span>−${brl(off)}</span></div>` : ''}
             <div><span>Entrega</span><span>${opt ? (opt.price ? brl(opt.price) : (opt.id === 'uber' ? 'Uber (pago no app)' : 'Grátis')) : '—'}</span></div>
             <div class="sum-total"><span>Total</span><span>${brl(total)}</span></div>
           </div>
@@ -645,6 +680,16 @@
           <p class="note">✦ Você será direcionada ao nosso WhatsApp com o pedido pronto. Lá combinamos o pagamento (Pix ou cartão) e o envio.</p>
           <button class="btn btn--ghost btn--block" type="button" id="editCart" style="margin-top:4px">Editar sacola</button>`;
         $('#finishBtn').addEventListener('click', finish);
+        const cf = $('#couponForm');
+        if (cf) cf.addEventListener('submit', e => {
+          e.preventDefault();
+          const r = checkCoupon($('#couponIn').value);
+          if (r.ok) { cupom = r; cupomMsg = ''; localStorage.setItem('cupom', r.code); toast(`${ICON.check.replace('<svg', '<svg width="18" height="18"')} Desconto aplicado`); }
+          else cupomMsg = r.msg || 'Digite o cupom.';
+          renderSummary();
+        });
+        const crm = $('#couponRm');
+        if (crm) crm.addEventListener('click', () => { cupom = { ok: false }; localStorage.removeItem('cupom'); renderSummary(); });
         $('#editCart').addEventListener('click', () => { renderDrawer(); openPanel($('#cartDrawer')); });
       }
 
@@ -721,8 +766,10 @@
         if (!shipId) { err.innerHTML = '<div class="alert">Escolha uma forma de entrega.</div>'; return; }
 
         const option = ship.options.find(o => o.id === shipId);
-        const r = window.Frete.pedido({ items: lineItems(cart), customer: c, option, settings: S() });
+        const discount = cupom.ok ? { code: cupom.code, percent: cupom.percent, value: discountValue(cartSubtotal()) } : null;
+        const r = window.Frete.pedido({ items: lineItems(cart), customer: c, option, settings: S(), discount });
         localStorage.setItem('customer', JSON.stringify(c));
+        if (discount) { localStorage.setItem('cupomUsado', discount.code); localStorage.removeItem('cupom'); }
         sessionStorage.setItem('lastOrder', JSON.stringify({ number: r.number, total: r.total, url: r.whatsappUrl }));
         trackConversion(r.total, r.number);
         window.open(r.whatsappUrl, '_blank');

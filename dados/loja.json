@@ -1,12 +1,12 @@
 {
   "settings": {
     "storeName": "Aconchego",
-    "logoTag": "Homewear e Lifestyle",
+    "logoTag": "Pijamas & Homewear",
     "tagline": "O prazer de estar em casa",
-    "announcement": "Enviamos para todo o Brasil  ✦  Goiânia e região: retirada via Uber",
+    "announcement": "5% OFF na primeira compra com o cupom ACONCHEGO27 ✦ Enviamos para todo o Brasil ✦ Goiânia e região: retirada via Uber",
     "heroEyebrow": "Aconchego by Débora Abrão",
     "heroTitle": "O prazer de *estar em casa*",
-    "heroText": "Homewear para a mulher que se escolhe todos os dias: tecidos macios, toques românticos e o conforto de ser quem você é, no seu tempo e do seu jeito.",
+    "heroText": "Pijamas femininos e de mãe e filha, com tecidos macios e toques românticos, para a mulher que se escolhe todos os dias.",
     "heroImage": "",
     "aboutTitle": "Um refúgio feito *para você*",
     "aboutText": "A Aconchego nasceu do desejo de transformar a casa em refúgio. Cada peça é escolhida com olhar delicado e um propósito: vestir mulheres que cuidam de tudo e que merecem, também, ser cuidadas. E porque o amor também se veste junto, criamos peças para mães e filhas dividirem esses momentos.",
@@ -129,7 +129,13 @@
     "googleAdsId": "",
     "googleAdsConversionLabel": "",
     "signature": "Débora Abrão",
-    "manifesto": "Para a mulher que faz da própria casa um refúgio, e do descanso, um ato de amor-próprio."
+    "manifesto": "Para a mulher que faz da própria casa um refúgio, e do descanso, um ato de amor-próprio.",
+    "coupon": {
+      "active": true,
+      "code": "ACONCHEGO27",
+      "percent": 5,
+      "firstPurchaseOnly": true
+    }
   },
   "categories": [
     {

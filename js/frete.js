@@ -98,10 +98,11 @@
   }
 
   /** Monta o pedido e o link do WhatsApp. items: [{ product, qty, sel }] */
-  function pedido({ items, customer: c, option, settings: s }) {
+  function pedido({ items, customer: c, option, settings: s, discount }) {
     const number = numeroPedido();
     const subtotal = round2(items.reduce((t, i) => t + num(i.product.price) * i.qty, 0));
-    const total = round2(subtotal + num(option.price));
+    const off = discount && num(discount.value) > 0 ? round2(num(discount.value)) : 0;
+    const total = round2(subtotal - off + num(option.price));
     const L = [];
     L.push(`Olá! Quero finalizar meu pedido *#${number}* feito no site ✨`);
     L.push('');
@@ -112,6 +113,7 @@
     }
     L.push('');
     L.push(`Subtotal: ${brl(subtotal)}`);
+    if (off) L.push(`Cupom ${discount.code} (${discount.percent}% na primeira compra): −${brl(off)}`);
     const shipPrice = option.price ? brl(option.price) : (option.id === 'uber' ? 'Uber por minha conta' : 'Grátis');
     L.push(`Entrega: ${option.name}${option.prazo ? ' (' + option.prazo + ')' : ''} — ${shipPrice}`);
     L.push(`*Total: ${brl(total)}*`);
@@ -123,7 +125,7 @@
     L.push(`CEP ${digits(c.cep).replace(/(\d{5})(\d{3})/, '$1-$2')}`);
     if (c.note) { L.push(''); L.push(`Obs.: ${c.note}`); }
     const text = L.join('\n');
-    return { number, subtotal, total, text, whatsappUrl: `https://wa.me/${digits(s.whatsapp)}?text=${encodeURIComponent(text)}` };
+    return { number, subtotal, discount: off, total, text, whatsappUrl: `https://wa.me/${digits(s.whatsapp)}?text=${encodeURIComponent(text)}` };
   }
 
   window.Frete = { calcular, pedido, buscarCep };

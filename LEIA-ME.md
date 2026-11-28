@@ -1,4 +1,4 @@
-# Aconchego · Homewear e Lifestyle — by Débora Abrão
+# Aconchego · Pijamas & Homewear — by Débora Abrão
 
 ## Endereços
 
@@ -30,7 +30,7 @@ A chave fica salva só naquele navegador. Não envie a chave para ninguém.
 | Categorias | Nome, texto, foto de capa, cor, ordem e "Mostrar no site" (guarda a coleção sem apagar os produtos) |
 | Textos & fotos | Nome, slogan, assinatura, faixa de aviso, destaque principal, manifesto, "sobre" e bloco do Instagram |
 | Frete & entrega | Tabela PAC/SEDEX, frete grátis e cidades atendidas pelo Uber |
-| Contato & anúncios | WhatsApp, Instagram e tag do Google Ads |
+| Cupom, contato & anúncios | Cupom de primeira compra (ACONCHEGO27, 5%), WhatsApp, Instagram e tag do Google Ads |
 
 Depois de salvar, **o site atualiza em cerca de 1 minuto**.
 
