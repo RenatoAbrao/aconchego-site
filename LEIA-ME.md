@@ -10,29 +10,29 @@ O site fica no GitHub Pages, de graça, e não depende do seu computador estar l
 Todos os links, como o site funciona e as pendências estão anotados no arquivo **`CLAUDE.md`**.
 **Este repositório é público: nunca coloque senhas ou chaves nos arquivos.**
 
-## Primeiro acesso ao painel (uma vez por aparelho)
+## Área interna (engrenagem ⚙ no topo do site)
 
-O painel grava as alterações direto no GitHub. Para isso ele precisa de uma **chave de acesso**:
-
+**Primeiro acesso (uma vez só):**
 1. Entre no GitHub com a conta **RenatoAbrao** e abra https://github.com/settings/personal-access-tokens/new
-2. **Token name:** `Painel Aconchego`. Escolha a validade (por exemplo, 1 ano).
-3. **Repository access:** marque *Only select repositories* e escolha **aconchego-site**.
-4. **Permissions › Repository permissions › Contents:** escolha **Read and write**.
-5. Clique em **Generate token**, copie a chave e cole na tela de entrada do painel.
+2. **Token name:** `Painel Aconchego` · **Expiration:** 1 ano.
+3. **Repository access:** *Only select repositories* › marque **aconchego-site** e **aconchego-gestao**.
+4. **Permissions › Repository permissions › Contents:** **Read and write**.
+5. **Generate token**, copie a chave.
+6. Na engrenagem do site, escolha um **usuário** e uma **senha** (mínimo de 10 caracteres) e cole a chave.
 
-A chave fica salva só naquele navegador. Não envie a chave para ninguém.
+Depois disso, em qualquer celular ou computador, basta **usuário e senha**. Esqueceu a senha? Crie uma chave nova e faça o "Primeiro acesso" de novo.
 
-## O que dá para editar no painel
-
-| Aba | O que você controla |
+| Aba | O que faz |
 |---|---|
-| Produtos | Fotos (várias, com capa), nome, categoria, preço, preço promocional, descrição, detalhes, tamanhos, peso, e as marcações mais amado, esgotado e visível |
-| Categorias | Nome, texto, foto de capa, cor, ordem e "Mostrar no site" (guarda a coleção sem apagar os produtos) |
-| Textos & fotos | Nome, slogan, assinatura, faixa de aviso, destaque principal, manifesto, "sobre" e bloco do Instagram |
-| Frete & entrega | Tabela PAC/SEDEX, frete grátis e cidades atendidas pelo Uber |
-| Cupom, contato & anúncios | Cupom de primeira compra (ACONCHEGO27, 5%), WhatsApp, Instagram e tag do Google Ads |
+| Resumo | Vendas, lucro estimado, despesas, conversão, estoque e investimento |
+| Pedidos | Quem chamou no WhatsApp pelo site: marcar venda fechada (dá baixa no estoque) ou não fechou |
+| Produtos | Fotos, textos, preço, custo (privado), estoque por tamanho; ao baixar o preço, pergunta se é promoção |
+| Estoque | Quantidades por tamanho e compras de peças (investimento) |
+| Promoções | Desconto por produto ou coleção inteira |
+| Despesas | Gastos do mês por categoria |
+| Categorias, Textos & fotos, Frete, Cupom & contato, Acesso | Configurações da loja e dos usuários |
 
-Depois de salvar, **o site atualiza em cerca de 1 minuto**.
+**Pedidos automáticos:** em *Pedidos › Ligar agora*, siga o passo a passo para criar a planilha gratuita do Google. A partir daí, cada clique em "Comprar pelo WhatsApp" no site aparece sozinho no painel.
 
 ## Como funciona a compra
 

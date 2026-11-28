@@ -16,7 +16,15 @@
     const d = await r.json();
     const cats = (d.categories || []).filter(c => !c.hidden);
     const visible = new Set(cats.map(c => c.slug));
-    return { settings: d.settings || {}, categories: cats, products: (d.products || []).filter(p => p.active !== false && visible.has(p.category)) };
+    const products = (d.products || []).filter(p => p.active !== false && visible.has(p.category));
+    products.forEach(p => {
+      if (!p.trackStock || !p.stock) return;
+      const o = (p.options || [])[0];
+      const keys = o && o.values && o.values.length ? o.values : ['_'];
+      p._out = keys.filter(k => !(Number(p.stock[k]) > 0));
+      if (p._out.length === keys.length) p.soldOut = true;
+    });
+    return { settings: d.settings || {}, categories: cats, products };
   }
   const lineItems = items => items.map(i => ({ product: getProduct(i.id), qty: i.qty, sel: i.sel })).filter(i => i.product);
   const calcShipping = (cep, items) => window.Frete.calcular(cep, lineItems(items), S());
@@ -34,6 +42,7 @@
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
     heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.8v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.8 12 4.5l8 6.3V20h-5.2v-5.5H9.2V20H4z"/></svg>',
     hanger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6.2a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V10l8.3 6.1c.8.6.4 1.9-.6 1.9H4.3c-1 0-1.4-1.3-.6-1.9L12 10"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>'
@@ -118,6 +127,16 @@
   }
   const selText = sel => Object.entries(sel || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
 
+  /* ---------- aviso de pedido para a área interna (planilha configurada no painel) ---------- */
+  const shortRef = () => 'W' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  function sendLead(lead) {
+    const url = S().leadsUrl;
+    if (!url) return;
+    try {
+      fetch(url, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ data: new Date().toISOString() }, lead)) }).catch(() => {});
+    } catch (e) { /* nunca atrapalha a compra */ }
+  }
+
   /* ---------- cupom de primeira compra (configurado no painel) ---------- */
   function coupon() {
     const c = S().coupon;
@@ -194,6 +213,7 @@
     $('#announce').innerHTML = ann.length ? marquee(ann.map(esc)) : '';
     $('#menuBtn').innerHTML = ICON.menu;
     $('#logo').innerHTML = `<span class="logo__name">${esc(s.storeName)}</span><span class="logo__tag">${esc(s.logoTag || '')}</span>${sparks([['2px', '100%', 11, '', 0], ['58%', '-6px', 8, 'verde', 1.6]])}`;
+    $('#gearTop').innerHTML = ICON.gear;
     const ig = $('#igTop');
     ig.href = igUrl(); ig.innerHTML = ICON.ig; ig.hidden = !s.instagram;
     $('#cartBtn').insertAdjacentHTML('afterbegin', ICON.bag);
@@ -292,7 +312,6 @@
       ${items.length ? `<div class="drawer__foot">
         <div class="row"><span>Subtotal</span><b>${brl(sub)}</b></div>
         <small>${free > 0 ? (sub >= free ? '✦ Você ganhou frete grátis no PAC!' : `Faltam ${brl(free - sub)} para frete grátis no PAC`) : 'Frete calculado na próxima etapa pelo CEP'}</small>
-        ${couponLine()}
         <a class="btn btn--primary btn--block" href="#/checkout">Finalizar compra</a>
         <button class="btn btn--ghost btn--block" data-close>Continuar comprando</button>
       </div>` : ''}`;
@@ -346,7 +365,6 @@
     const feat = store.products.filter(p => p.featured).slice(0, 4);
     const mf = store.categories.find(c => c.slug === 'mae-e-filha');
     const aboutImg = s.heroImage || (feat[1] && feat[1].images && feat[1].images[0]) || (mf && catImg(mf)) || heroPlaceholder();
-    const cp = coupon();
     return {
       title: s.tagline,
       html: `
@@ -356,7 +374,6 @@
           <span class="eyebrow">${esc(s.heroEyebrow)}</span>
           <h1>${richTitle(s.heroTitle)}</h1>
           <p class="lead">${esc(s.heroText)}</p>
-          ${cp && !couponUsed() ? `<button type="button" class="coupon-pill" data-copy-coupon><span>${cp.percent}% OFF na primeira compra</span><b>${esc(cp.code)}</b><small>toque para usar</small></button>` : ''}
           <a href="#/colecoes" class="hero__hint">Escolha sua coleção <span>↓</span></a>
         </div>
       </section>
@@ -465,7 +482,9 @@
     const opts = p.options || [];
     const related = store.products.filter(x => x.category === p.category && x.id !== p.id).slice(0, 4);
     const sel = {};
-    opts.forEach(o => { if (o.values.length === 1) sel[o.name] = o.values[0]; });
+    const isOut = (oi, v) => oi === 0 && Array.isArray(p._out) && p._out.includes(v);
+    const stockOf = v => (p.trackStock && p.stock ? Number(p.stock[v == null ? '_' : v]) || 0 : Infinity);
+    opts.forEach((o, oi) => { const free = o.values.filter(v => !isOut(oi, v)); if (free.length === 1 && o.values.length === 1) sel[o.name] = free[0]; });
     let qty = 1;
     const savedCep = localStorage.getItem('cep') || '';
 
@@ -479,12 +498,11 @@
           <div class="crumbs"><a href="#/">Início</a> / <a href="#/colecao/${p.category}">${esc(catName(p.category))}</a></div>
           <h1>${esc(p.name)}</h1>
           ${priceHtml(p)}
-          ${couponLine()}
-          ${p.description ? `<p class="pdp__desc">${esc(p.description)}</p>` : ''}
+            ${p.description ? `<p class="pdp__desc">${esc(p.description)}</p>` : ''}
           ${opts.map((o, i) => `
             <div class="opt" data-opt="${i}">
               <div class="opt__label">${esc(o.name)} <span data-optsel>${esc(sel[o.name] || '')}</span></div>
-              <div class="opt__values">${o.values.map(v => `<button type="button" data-v="${esc(v)}" class="${sel[o.name] === v ? 'active' : ''}">${esc(v)}</button>`).join('')}</div>
+              <div class="opt__values">${o.values.map(v => `<button type="button" data-v="${esc(v)}" class="${sel[o.name] === v ? 'active' : ''} ${isOut(i, v) ? 'out' : ''}" ${isOut(i, v) ? 'disabled title="Esgotado"' : ''}>${esc(v)}</button>`).join('')}</div>
             </div>`).join('')}
           ${p.soldOut ? `<div class="alert">Este produto está esgotado no momento. Chame no WhatsApp para saber quando volta!</div>` : ''}
           <div class="buy-row">
@@ -507,9 +525,10 @@
 
     function mount() {
       const root = $('#app');
+      let ref = shortRef();
       const updateWa = () => {
         const s = selText(sel);
-        const url = waUrl(`Olá! Tenho interesse no *${p.name}*${s ? ' (' + s + ')' : ''}${qty > 1 ? ' — ' + qty + ' unidades' : ''} — ${brl(p.price)}\n${location.href.split('#')[0]}#/produto/${p.id}`);
+        const url = waUrl(`Olá! Tenho interesse no *${p.name}*${s ? ' (' + s + ')' : ''}${qty > 1 ? ' — ' + qty + ' unidades' : ''} — ${brl(p.price)}\n${location.href.split('#')[0]}#/produto/${p.id}\nCódigo: #${ref}`);
         $$('#waBtn, #buybarWa').forEach(a => { a.href = url; });
       };
 
@@ -519,6 +538,10 @@
         ${p.soldOut ? '' : `<button type="button" class="btn btn--primary" id="buybarAdd">${ICON.bag} Adicionar</button>`}
         <a class="btn btn--wa buybar__wa" id="buybarWa" target="_blank" rel="noopener" href="#" aria-label="Comprar pelo WhatsApp">${ICON.wa}</a>`;
       bar.hidden = false;
+      $$('#waBtn, #buybarWa').forEach(a => a.addEventListener('click', () => {
+        sendLead({ id: ref, ref, tipo: 'produto', itens: [{ id: p.id, nome: p.name, sel: { ...sel }, qtd: qty, preco: p.price }], subtotal: p.price * qty, total: p.price * qty });
+        setTimeout(() => { ref = shortRef(); updateWa(); }, 400);
+      }));
       document.body.classList.add('has-buybar');
       const barAdd = $('#buybarAdd');
       if (barAdd) barAdd.addEventListener('click', () => $('#addBtn').click());
@@ -570,6 +593,13 @@
           opts.forEach((o, i) => { if (!sel[o.name]) $(`.opt[data-opt="${i}"]`).classList.add('error'); });
           toast(`Escolha: ${missing.map(o => o.name.toLowerCase()).join(' e ')}`);
           $('.opt.error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        const firstOpt = opts[0];
+        const avail = stockOf(firstOpt ? sel[firstOpt.name] : null);
+        const inCart = cart.filter(i => i.id === p.id && (!firstOpt || (i.sel || {})[firstOpt.name] === sel[firstOpt.name])).reduce((t, i) => t + i.qty, 0);
+        if (qty + inCart > avail) {
+          toast(avail - inCart > 0 ? `Temos só ${avail} peça(s) ${firstOpt ? 'no tamanho ' + esc(sel[firstOpt.name]) : 'deste produto'}.` : 'Este tamanho já está todo na sua sacola.');
           return;
         }
         addToCart(p.id, { ...sel }, qty);
@@ -772,6 +802,12 @@
         if (discount) { localStorage.setItem('cupomUsado', discount.code); localStorage.removeItem('cupom'); }
         sessionStorage.setItem('lastOrder', JSON.stringify({ number: r.number, total: r.total, url: r.whatsappUrl }));
         trackConversion(r.total, r.number);
+        sendLead({
+          id: r.number + '-' + Math.random().toString(36).slice(2, 5), ref: r.number, tipo: 'checkout',
+          itens: lineItems(cart).map(i => ({ id: i.product.id, nome: i.product.name, sel: i.sel || {}, qtd: i.qty, preco: i.product.price })),
+          subtotal: r.subtotal, desconto: r.discount || 0, cupom: discount ? discount.code : '', frete: option.price || 0, freteNome: option.name, total: r.total,
+          cliente: { nome: c.name, cidade: c.city, uf: c.uf, cep: c.cep }
+        });
         window.open(r.whatsappUrl, '_blank');
         onCartChange = null;
         cart = []; saveCart();

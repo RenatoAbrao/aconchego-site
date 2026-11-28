@@ -8,7 +8,8 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 | O quê | Onde |
 |---|---|
 | Loja (no ar) | https://renatoabrao.github.io/aconchego-site/ |
-| Painel da gestora | https://renatoabrao.github.io/aconchego-site/admin/ |
+| Área interna (engrenagem ⚙ no topo do site) | https://renatoabrao.github.io/aconchego-site/admin/ |
+| Gestão privada (vendas, despesas, investimentos) | https://github.com/RenatoAbrao/aconchego-gestao (repositório **privado**) |
 | Repositório | https://github.com/RenatoAbrao/aconchego-site (conta GitHub: RenatoAbrao) |
 | Configurações do GitHub Pages | https://github.com/RenatoAbrao/aconchego-site/settings/pages |
 | Criar chave do painel | https://github.com/settings/personal-access-tokens/new |
@@ -16,12 +17,25 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 | Pasta no computador | `C:\Users\rrren\OneDrive\Documents\dev\pijamas` |
 | Site parecido (mesmo modelo de publicação) | https://renatoabrao.github.io/floricultura-site/ |
 
-## Acesso ao painel
+## Acesso à área interna (login)
 
-- O painel **não tem senha própria**. Ele pede uma **chave de acesso do GitHub** (fine-grained token).
-- A chave precisa ter acesso só ao repositório `aconchego-site`, com **Contents: Read and write**. O passo a passo aparece na tela de entrada do painel.
-- A chave fica salva só no navegador onde foi colada. **Perdeu ou esqueceu? Não precisa recuperar:** apague a antiga em "Gerenciar chaves" e crie outra.
+- Entra-se com **usuário e senha** pela engrenagem ⚙ do topo do site (ou em /admin/).
+- **Primeiro acesso** (uma vez só): na tela de entrada, escolher usuário e senha (mínimo de 10 caracteres) e colar uma **chave do GitHub** (fine-grained token) com acesso a **aconchego-site** e **aconchego-gestao**, com **Contents: Read and write**. O passo a passo está na própria tela.
+- A chave fica guardada em `dados/acesso.json` **criptografada com a senha** (PBKDF2 + AES-GCM, no navegador). Sem a senha, o arquivo não serve para nada. As senhas **não** ficam anotadas em lugar nenhum.
+- **Esqueceu a senha?** Crie uma chave nova no GitHub e use "Primeiro acesso" com o mesmo usuário: a senha é trocada.
+- Outros usuários e troca de senha: aba **Acesso** do painel.
 - A senha `pijamas123` era da versão antiga, com servidor. **Não existe mais.**
+
+## Área interna (o que tem)
+
+- **Resumo:** vendas fechadas, lucro estimado (vendas − frete − custo das peças − despesas), despesas, conversão, investido em estoque e estoque atual.
+- **Pedidos:** cada clique em "Comprar pelo WhatsApp" (produto ou sacola) vira um pedido "Aguardando"; a gestora marca **Venda fechada** (com forma de pagamento e baixa no estoque) ou **Não fechou** (com motivo). Também dá para lançar à mão ou **colar a mensagem do WhatsApp**.
+  - O envio automático usa uma **planilha do Google** (Apps Script, grátis) ligada em Pedidos › "Ligar agora". O site manda o pedido para `settings.leadsUrl`; o painel lê com a chave guardada no repositório privado (`config.leadsChave`). Sem a planilha ligada, os pedidos só entram colando a mensagem ou à mão.
+- **Produtos:** tudo do produto, mais **custo por peça** (privado) e **estoque por tamanho**. Ao baixar o preço, o painel pergunta se é **promoção** e mostra "de X por Y".
+- **Estoque:** quantidade por estampa e tamanho (público, no `loja.json`; tamanho zerado aparece esgotado no site) e **entradas de estoque** (compras = investimento, no privado).
+- **Promoções:** por produto ou coleção inteira, em % (preço termina em ,90) ou preço final; encerrar volta o preço.
+- **Despesas:** por mês e por categoria (no privado).
+- Dados privados ficam em `RenatoAbrao/aconchego-gestao` › `gestao.json`. Nunca colocar esses dados no repositório público.
 
 ## Como o site funciona
 
@@ -30,7 +44,8 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 - `fotos/`: fotos enviadas pelo painel.
 - `js/app.js`: a loja. As rotas usam `#`, por exemplo `#/produto/<id>`, `#/colecao/<slug>`, `#/checkout`.
 - `js/frete.js`: cálculo do frete (ViaCEP + tabela PAC/SEDEX por região + opção Uber para Goiânia e região) e montagem da mensagem do pedido para o WhatsApp.
-- `admin/`: o painel. Ele salva gravando direto no repositório pela API do GitHub, e o site atualiza em cerca de 1 minuto.
+- `admin/`: a área interna. Grava pela API do GitHub: loja no repositório público (o site atualiza em cerca de 1 minuto) e gestão no repositório privado.
+- Para testar o painel sem mexer nos repositórios reais: `localStorage.ghApiBase = 'http://localhost:3100'` aponta o painel para um GitHub simulado.
 - `server.js` / `iniciar.bat`: só servem para ver o site no computador (http://localhost:3000). Não são usados no site online.
 
 ## Regras para mexer no código
@@ -50,15 +65,15 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 - **Tom:** minimalista e romântico, com empoderamento feminino.
 - **Coleções no site:** Mãe & Filha, Românticos, Clássicos e Estampas de Bichinhos. Infantil e Pantufas estão **ocultas, não apagadas**: para voltarem, basta marcar "Mostrar no site" no painel.
 - A seção de lançamentos/novidades foi removida a pedido.
-- **Cupom:** ACONCHEGO27, 5% na primeira compra, editável em *Cupom, contato & anúncios*. Fica em `settings.coupon` no `dados/loja.json`. O site bloqueia o segundo uso só no mesmo aparelho (localStorage); o cupom vai escrito no pedido do WhatsApp para a Débora conferir.
+- **Cupom:** ACONCHEGO27, 5% na primeira compra, editável em *Cupom & contato*. **Não é divulgado no site** (a pedido); vale no checkout para quem tiver o código. Fica em `settings.coupon` no `dados/loja.json`. O site bloqueia o segundo uso só no mesmo aparelho (localStorage); o cupom vai escrito no pedido do WhatsApp para a Débora conferir.
 - **Identidade visual:** PDF e imagens das redes em `identidade-visual/` (só no computador, fora do Git). Para gerar de novo: `node identidade-visual/fonte/gerar.mjs`.
 
 ## Pendências
 
-- [ ] Trocar o WhatsApp provisório (5562999999999) e o Instagram provisório (@aconchegohomewear) em *Cupom, contato & anúncios*.
+- [ ] Trocar o WhatsApp provisório (5562999999999) e o Instagram provisório (@aconchegohomewear) em *Cupom & contato*.
 - [ ] Conferir a tabela de frete com os preços reais dos Correios saindo do CEP da loja.
 - [ ] Cadastrar as fotos reais dos produtos e a foto do destaque principal.
-- [ ] Configurar o Google Ads (ID AW-… e rótulo da conversão) em *Cupom, contato & anúncios*.
+- [ ] Configurar o Google Ads (ID AW-… e rótulo da conversão) em *Cupom & contato*.
 - [ ] (Opcional) Domínio próprio, por exemplo www.aconchego.com.br, ligado ao GitHub Pages.
 
 ## Histórico

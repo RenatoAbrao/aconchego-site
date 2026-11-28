@@ -729,3 +729,9 @@ h1 em, h2 em, h3 em { color: var(--verde); }
   .moon, .shoot, .hero__inner > *, .hero__hint span { animation: none !important; }
   .shoot { display: none; }
 }
+
+/* ---------- área interna (engrenagem) e tamanhos esgotados ---------- */
+.gear-btn svg { transition: transform .6s ease; }
+.gear-btn:hover svg { transform: rotate(90deg); }
+.opt__values button.out { opacity: .45; text-decoration: line-through; cursor: not-allowed; }
+@media (max-width: 520px) { #igTop { display: none; } }
