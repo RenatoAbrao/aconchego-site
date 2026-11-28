@@ -717,7 +717,8 @@ h1 em, h2 em, h3 em { color: var(--verde); }
   .hero--sky h1 { font-size: 42px; }
   .hero--sky .lead { font-size: 15.5px; }
   .moon--1 { width: 42px; height: 42px; top: 12px; right: 5%; }
-  .moon--3 { left: 12%; top: 10%; }
+  .moon--3 { left: auto; right: 7%; top: 44%; }
+  .moon--2 { width: 24px; height: 24px; top: 74%; left: 5%; }
   .coupon-pill { flex-wrap: wrap; justify-content: center; padding: 10px 14px; gap: 8px; }
   .coupon-pill small { width: 100%; padding: 0; }
   .cats-section { margin-top: -108px; }
