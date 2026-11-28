@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aconchego · Homewear e Lifestyle</title>
+  <meta name="description" content="Aconchego by Débora Abrão · Homewear e Lifestyle. Pijamas românticos, clássicos, estampas de bichinhos e mãe e filha. O prazer de estar em casa.">
+  <meta name="theme-color" content="#F5EFE9">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="announce" id="announce"></div>
+
+  <header class="header" id="header">
+    <div class="header__inner">
+      <button class="icon-btn header__menu" id="menuBtn" aria-label="Abrir menu"></button>
+      <a href="/" class="logo" id="logo" aria-label="Página inicial"></a>
+      <div class="header__actions">
+        <a class="icon-btn" id="igTop" target="_blank" rel="noopener" aria-label="Instagram"></a>
+        <button class="icon-btn cart-btn" id="cartBtn" aria-label="Abrir sacola">
+          <span class="cart-btn__count" id="cartCount" hidden>0</span>
+        </button>
+      </div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Menu principal"></nav>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <div class="loading"><span class="spark"></span></div>
+  </main>
+
+  <footer class="footer" id="footer"></footer>
+
+  <a class="wa-float" id="waFloat" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"></a>
+
+  <div class="drawer-backdrop" id="backdrop" hidden></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Sacola de compras" aria-hidden="true"></aside>
+  <aside class="mobile-menu" id="mobileMenu" aria-label="Menu" aria-hidden="true"></aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

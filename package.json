@@ -1,0 +1,13 @@
+{
+  "name": "loja-pijamas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Loja de pijamas e pantufas com painel de gestão, carrinho, frete e venda pelo WhatsApp",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
