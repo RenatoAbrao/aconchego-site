@@ -1,49 +1,56 @@
 # Aconchego · Homewear e Lifestyle — by Débora Abrão
 
-## Como abrir
+## Endereços
 
-**Duplo clique em `iniciar.bat`.** O navegador abre sozinho.
-Deixe a janela preta aberta enquanto usa a loja; fechar a janela desliga o site.
+- **Loja:** https://renatoabrao.github.io/aconchego-site/
+- **Painel da gestora:** https://renatoabrao.github.io/aconchego-site/admin/
 
-- Loja: http://localhost:3000
-- Painel da gestora: http://localhost:3000/admin
-- Senha inicial do painel: `pijamas123`. Troque logo no primeiro acesso, na aba **Senha**.
+O site fica no GitHub Pages, de graça, e não depende do seu computador estar ligado.
 
-(Pelo terminal também funciona: `npm start`.)
+## Primeiro acesso ao painel (uma vez por aparelho)
+
+O painel grava as alterações direto no GitHub. Para isso ele precisa de uma **chave de acesso**:
+
+1. Entre no GitHub com a conta **RenatoAbrao** e abra https://github.com/settings/personal-access-tokens/new
+2. **Token name:** `Painel Aconchego`. Escolha a validade (por exemplo, 1 ano).
+3. **Repository access:** marque *Only select repositories* e escolha **aconchego-site**.
+4. **Permissions › Repository permissions › Contents:** escolha **Read and write**.
+5. Clique em **Generate token**, copie a chave e cole na tela de entrada do painel.
+
+A chave fica salva só naquele navegador. Não envie a chave para ninguém.
 
 ## O que dá para editar no painel
 
 | Aba | O que você controla |
 |---|---|
-| Produtos | Fotos (várias, com capa), nome, categoria, preço, preço promocional, descrição, detalhes, tamanhos, peso, e as marcações lançamento, mais amado, esgotado e visível |
-| Categorias | Nome, texto, foto de capa, cor e ordem das coleções do menu |
-| Pedidos | Pedidos feitos pelo site, status (novo, pago, enviado…) e anotações |
-| Textos & fotos | Nome da loja, faixa de aviso, título e foto principal, "sobre", bloco do Instagram |
-| Frete & entrega | CEP de origem, tabela PAC/SEDEX, frete grátis, cidades do Uber, integração com os Correios |
-| Contato & anúncios | Número do WhatsApp, Instagram e tag do Google Ads |
+| Produtos | Fotos (várias, com capa), nome, categoria, preço, preço promocional, descrição, detalhes, tamanhos, peso, e as marcações mais amado, esgotado e visível |
+| Categorias | Nome, texto, foto de capa, cor, ordem e "Mostrar no site" (guarda a coleção sem apagar os produtos) |
+| Textos & fotos | Nome, slogan, assinatura, faixa de aviso, destaque principal, manifesto, "sobre" e bloco do Instagram |
+| Frete & entrega | Tabela PAC/SEDEX, frete grátis e cidades atendidas pelo Uber |
+| Contato & anúncios | WhatsApp, Instagram e tag do Google Ads |
+
+Depois de salvar, **o site atualiza em cerca de 1 minuto**.
 
 ## Como funciona a compra
 
 1. A cliente adiciona os produtos à sacola.
-2. No checkout ela digita o **CEP**. O endereço é preenchido sozinho e aparecem as opções de entrega:
-   - **PAC** e **SEDEX** dos Correios;
-   - **Retirada via Uber**, somente para Goiânia e região.
-3. Ela completa o número e o complemento e clica em **Finalizar pelo WhatsApp**.
-   O WhatsApp abre com o pedido inteiro escrito: itens, tamanhos, frete, total e endereço.
-4. O pedido também fica salvo na aba **Pedidos** do painel.
+2. No checkout ela digita o **CEP**. O endereço é preenchido sozinho e aparecem as opções de entrega: **PAC**, **SEDEX** e, só para Goiânia e região, **Retirada via Uber**.
+3. Ao clicar em **Finalizar pelo WhatsApp**, o WhatsApp abre com o pedido inteiro escrito: itens, tamanhos, frete, total e endereço.
 
-## Frete dos Correios
+Os pedidos chegam só pelo WhatsApp. Não existe lista de pedidos no painel.
 
-- **Hoje:** o frete vem de uma **tabela de preços por região**, que você ajusta no painel. Os valores iniciais são uma estimativa: confira no site dos Correios saindo do seu CEP.
-- **Preço oficial automático:** os Correios só liberam a API de preços para quem tem **contrato**. O contrato pode ser o gratuito para pequenos negócios, feito em Correios Empresas. Com usuário, código de acesso e cartão de postagem em mãos, preencha em *Frete & entrega › Integração oficial* e ative.
+## Frete
 
-## Onde ficam os dados
+O frete vem da **tabela de preços por região**, que você ajusta no painel. Confira os valores no site dos Correios saindo do seu CEP.
 
-- `data/db.json`: produtos, textos, configurações e pedidos.
-- `uploads/`: fotos enviadas pelo painel.
+## Onde ficam as coisas (no repositório)
 
-Faça cópia dessas duas pastas de vez em quando. Como estão no OneDrive, já existe uma cópia na nuvem.
+- `dados/loja.json`: produtos, textos e configurações.
+- `fotos/`: fotos enviadas pelo painel.
+- `index.html`, `css/`, `js/`, `admin/`, `img/`: o site.
 
-## Para colocar na internet (Google Ads)
+O histórico do GitHub guarda todas as versões, então qualquer alteração pode ser desfeita.
 
-Hoje o site roda só no seu computador. Para anunciar, ele precisa ser publicado em uma hospedagem que rode Node.js (Render, Railway, uma VPS, etc.), com um domínio próprio, por exemplo `www.suamarca.com.br`. As pastas `data/` e `uploads/` precisam ficar em um disco que não se apague.
+## Ver o site no computador, sem internet (opcional)
+
+Dê dois cliques em `iniciar.bat` e acesse http://localhost:3000.

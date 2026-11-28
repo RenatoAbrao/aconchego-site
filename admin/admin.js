@@ -1,41 +1,93 @@
 (() => {
   'use strict';
 
+  /*
+   * Painel da gestora — funciona no GitHub Pages.
+   * Os dados da loja ficam em dados/loja.json no repositório e as fotos em fotos/.
+   * Ao salvar, o painel grava direto no GitHub e o site se atualiza em ~1 minuto.
+   */
+  const GH = { owner: 'RenatoAbrao', repo: 'aconchego-site', branch: 'main', file: 'dados/loja.json' };
+
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const brl = n => Number(n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const clone = o => JSON.parse(JSON.stringify(o));
+  const num = v => { const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+  const round2 = n => Math.round(Number(n) * 100) / 100;
   const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
   const setPath = (o, p, v) => { const ks = p.split('.'); let a = o; ks.slice(0, -1).forEach(k => { a[k] = a[k] || {}; a = a[k]; }); a[ks[ks.length - 1]] = v; };
+  const slugify = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'item';
+  const uniqueSlug = (base, taken) => { let id = slugify(base), i = 2; const set = new Set(taken); while (set.has(id)) id = slugify(base) + '-' + i++; return id; };
   const root = $('#root');
 
-  let token = localStorage.getItem('adminToken') || '';
+  let token = localStorage.getItem('ghToken') || '';
   let D = null;
+  let sha = null;
   let tab = localStorage.getItem('adminTab') || 'produtos';
+  if (tab === 'pedidos' || tab === 'senha') tab = 'produtos';
   let dirty = false;
   let sDraft = null;
+  const preview = {}; // fotos recém-enviadas (o site leva ~1 min para publicá-las)
 
-  /* ---------------------------------------------------------- api */
-  async function req(method, url, body) {
-    const r = await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: body ? JSON.stringify(body) : undefined
-    });
+  /* ---------------------------------------------------------- GitHub */
+  const b64encode = str => {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  const b64decode = b64 => new TextDecoder().decode(Uint8Array.from(atob(String(b64).replace(/\s/g, '')), c => c.charCodeAt(0)));
+
+  async function gh(method, path, body) {
+    let r;
+    try {
+      r = await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/${path}`, {
+        method,
+        cache: 'no-store',
+        headers: Object.assign({ Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, body ? { 'Content-Type': 'application/json' } : {}),
+        body: body ? JSON.stringify(body) : undefined
+      });
+    } catch (e) {
+      throw new Error('Sem conexão com o GitHub. Verifique a internet e tente de novo.');
+    }
     const j = await r.json().catch(() => ({}));
-    if (r.status === 401 && url !== '/api/admin/login') { logout(); throw new Error(j.error || 'Sessão expirada'); }
-    if (!r.ok) throw new Error(j.error || 'Algo deu errado.');
-    return j;
+    if (r.ok) return j;
+    const err = new Error(
+      r.status === 401 ? 'Chave de acesso inválida ou expirada. Entre novamente.' :
+      r.status === 403 ? 'A chave não tem permissão para salvar. Ela precisa de "Contents: Read and write" no repositório ' + GH.repo + '.' :
+      r.status === 404 ? 'Não encontrei o repositório ' + GH.owner + '/' + GH.repo + '. Confira se a chave tem acesso a ele.' :
+      r.status === 409 || r.status === 422 ? 'Os dados foram alterados em outro lugar. Atualize a página (F5) e tente de novo.' :
+      (j.message || 'Erro ao falar com o GitHub (' + r.status + ').'));
+    err.status = r.status;
+    if (r.status === 401) logout();
+    throw err;
   }
 
+  // Uma gravação por vez (o GitHub recusa gravações simultâneas no mesmo ramo).
+  let queue = Promise.resolve();
+  function enqueue(fn) {
+    const p = queue.then(fn);
+    queue = p.catch(() => {});
+    return p;
+  }
+  function save(message) {
+    return enqueue(async () => {
+      const content = b64encode(JSON.stringify(D, null, 2) + '\n');
+      const r = await gh('PUT', 'contents/' + GH.file, { message, content, sha, branch: GH.branch });
+      sha = r.content.sha;
+    });
+  }
+  const savedToast = () => toast('Salvo ✦ O site atualiza em cerca de 1 minuto.');
+
+  /* ---------------------------------------------------------- avisos */
   let toastTimer;
   function toast(msg) {
     const t = $('#toast');
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
   }
   async function busy(btn, fn) {
     const old = btn.innerHTML;
@@ -71,85 +123,102 @@
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
       ctx.drawImage(img, 0, 0, w, h);
-      return c.toDataURL('image/jpeg', 0.86);
+      return c.toDataURL('image/jpeg', 0.85);
     } finally { URL.revokeObjectURL(url); }
   }
   async function uploadFiles(files) {
-    const urls = [];
+    const paths = [];
     for (const f of files) {
       if (!f.type.startsWith('image/')) continue;
       const dataUrl = await fileToDataUrl(f);
-      const r = await req('POST', '/api/admin/upload', { dataUrl });
-      urls.push(r.url);
+      const name = `fotos/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+      await enqueue(() => gh('PUT', 'contents/' + name, { message: 'Foto: ' + f.name, content: dataUrl.split(',')[1], branch: GH.branch }));
+      preview[name] = dataUrl;
+      paths.push(name);
     }
-    return urls;
+    return paths;
   }
-  const noImg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 50'><rect width='40' height='50' fill='#F6EDE4'/><path d='M20 18c.5 3.4 1.4 4.6 5.7 5.7-4.3 1.1-5.2 2.3-5.7 5.7-.5-3.4-1.4-4.6-5.7-5.7 4.3-1.1 5.2-2.3 5.7-5.7z' fill='#E3AEB7'/></svg>");
+  const imgSrc = p => !p ? noImg : preview[p] || (/^(https?:|data:)/.test(p) ? p : '../' + p);
+  const noImg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 50'><rect width='40' height='50' fill='#E8DDD1'/><path d='M20 18c.5 3.4 1.4 4.6 5.7 5.7-4.3 1.1-5.2 2.3-5.7 5.7-.5-3.4-1.4-4.6-5.7-5.7 4.3-1.1 5.2-2.3 5.7-5.7z' fill='#D9B9B1'/></svg>");
 
-  /* ---------------------------------------------------------- login */
+  /* ---------------------------------------------------------- entrada */
   function logout() {
     token = '';
-    localStorage.removeItem('adminToken');
+    localStorage.removeItem('ghToken');
     renderLogin();
   }
   function renderLogin(msg) {
     root.innerHTML = `
       <div class="login">
-        <div class="login__card">
-          <span class="spark" style="top:18px;right:26px"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.9 6.2 2.6 8.4 10.5 10.5-7.9 2.1-9.6 4.3-10.5 10.5-.9-6.2-2.6-8.4-10.5-10.5C9.4 9.9 11.1 7.7 12 1.5z"/></svg></span>
-          <span class="logo__name script">Painel</span>
+        <div class="login__card" style="width:min(520px,100%)">
+          <span class="logo__name">Aconchego</span>
           <h1>Área da <em>gestora</em></h1>
           <form id="loginForm">
-            <div class="field"><label for="pw">Senha</label><input type="password" id="pw" autocomplete="current-password" autofocus required></div>
+            <div class="field"><label for="tk">Chave de acesso do GitHub</label><input type="password" id="tk" autocomplete="off" placeholder="github_pat_…" required></div>
             ${msg ? `<div class="alert">${esc(msg)}</div>` : ''}
             <button class="btn btn--primary btn--block" type="submit">Entrar</button>
           </form>
-          <p class="hint" style="margin-top:18px"><a href="/" style="text-decoration:underline">← Voltar para a loja</a></p>
+          <details class="acc" style="text-align:left;margin-top:18px">
+            <summary>Como criar a chave (só uma vez por aparelho)</summary>
+            <div style="white-space:normal">
+              <ol style="padding-left:18px;margin:0;display:grid;gap:6px">
+                <li>Entre no GitHub com a conta <b>${GH.owner}</b> e abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="text-decoration:underline">este link</a>.</li>
+                <li>Em <b>Token name</b> escreva <i>Painel Aconchego</i> e escolha a validade (pode ser 1 ano).</li>
+                <li>Em <b>Repository access</b> marque <i>Only select repositories</i> e escolha <b>${GH.repo}</b>.</li>
+                <li>Em <b>Permissions › Repository permissions › Contents</b> escolha <b>Read and write</b>.</li>
+                <li>Clique em <b>Generate token</b>, copie a chave e cole aqui.</li>
+              </ol>
+              <p style="margin-top:10px">A chave fica salva só neste navegador. Não compartilhe com ninguém.</p>
+            </div>
+          </details>
+          <p class="hint" style="margin-top:14px"><a href="../" style="text-decoration:underline">← Voltar para a loja</a></p>
         </div>
       </div>`;
     $('#loginForm').addEventListener('submit', async e => {
       e.preventDefault();
+      token = $('#tk').value.trim();
       const btn = e.submitter || $('#loginForm button');
       await busy(btn, async () => {
-        const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('#pw').value }) });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) { renderLogin(j.error || 'Não foi possível entrar.'); return; }
-        token = j.token;
-        localStorage.setItem('adminToken', token);
-        await load();
+        try {
+          await load();
+          localStorage.setItem('ghToken', token);
+        } catch (err) {
+          token = '';
+          renderLogin(err.message);
+        }
       });
     });
   }
 
   async function load() {
-    try {
-      D = await req('GET', '/api/admin/data');
-      renderApp();
-    } catch (e) {
-      if (token) renderLogin(e.message);
-    }
+    const f = await gh('GET', `contents/${GH.file}?ref=${GH.branch}&t=${Date.now()}`);
+    D = JSON.parse(b64decode(f.content));
+    sha = f.sha;
+    D.settings = D.settings || {};
+    D.categories = D.categories || [];
+    D.products = D.products || [];
+    renderApp();
   }
 
   /* ---------------------------------------------------------- estrutura */
   const TABS = [
-    ['produtos', 'Produtos'], ['categorias', 'Categorias'], ['pedidos', 'Pedidos'],
-    ['textos', 'Textos & fotos'], ['frete', 'Frete & entrega'], ['contato', 'Contato & anúncios'], ['senha', 'Senha']
+    ['produtos', 'Produtos'], ['categorias', 'Categorias'], ['textos', 'Textos & fotos'],
+    ['frete', 'Frete & entrega'], ['contato', 'Contato & anúncios'], ['acesso', 'Acesso']
   ];
   function renderApp() {
-    const novos = D.orders.filter(o => o.status === 'novo').length;
     root.innerHTML = `
       <header class="topbar">
         <div class="topbar__inner">
-          <a class="logo" href="/" target="_blank" rel="noopener"><span class="logo__name">${esc(D.settings.storeName)}</span><span class="logo__tag">Painel da gestora</span></a>
+          <a class="logo" href="../" target="_blank" rel="noopener"><span class="logo__name">${esc(D.settings.storeName)}</span><span class="logo__tag">Painel da gestora</span></a>
           <div class="topbar__actions">
-            <a class="btn btn--outline" href="/" target="_blank" rel="noopener">Ver loja</a>
+            <a class="btn btn--outline" href="../" target="_blank" rel="noopener">Ver loja</a>
             <button class="btn btn--ghost" id="logoutBtn">Sair</button>
           </div>
         </div>
-        <nav class="tabs">${TABS.map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'active' : ''}">${t}${k === 'pedidos' && novos ? `<span class="count">${novos}</span>` : ''}</button>`).join('')}</nav>
+        <nav class="tabs">${TABS.map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'active' : ''}">${t}</button>`).join('')}</nav>
       </header>
       <main class="panel" id="panel"></main>`;
-    $('#logoutBtn').addEventListener('click', logout);
+    $('#logoutBtn').addEventListener('click', () => { if (!dirty || confirm('Você tem alterações não salvas. Sair mesmo assim?')) logout(); });
     $$('[data-tab]').forEach(b => b.addEventListener('click', () => {
       if (dirty && !confirm('Você tem alterações não salvas. Sair mesmo assim?')) return;
       tab = b.dataset.tab;
@@ -163,16 +232,11 @@
     dirty = false;
     const fresh = $('#panel').cloneNode(false);
     $('#panel').replaceWith(fresh);
-    const views = { produtos: tabProducts, categorias: tabCategories, pedidos: tabOrders, textos: tabTexts, frete: tabShipping, contato: tabContact, senha: tabPassword };
+    const views = { produtos: tabProducts, categorias: tabCategories, textos: tabTexts, frete: tabShipping, contato: tabContact, acesso: tabAccess };
     (views[tab] || tabProducts)(fresh);
     window.scrollTo(0, 0);
   }
   window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-  const pwWarning = () => D.defaultPassword ? `<div class="default-pw"><span>⚠ Você ainda está usando a senha inicial do painel. Troque por uma senha só sua.</span><button class="mini" data-goto="senha">Trocar senha</button></div>` : '';
-  document.addEventListener('click', e => {
-    const g = e.target.closest('[data-goto]');
-    if (g) $(`[data-tab="${g.dataset.goto}"]`).click();
-  });
 
   /* ---------------------------------------------------------- campos de configurações */
   function sField(path, label, o = {}) {
@@ -190,7 +254,7 @@
       const t = e.target;
       if (!t.dataset || !t.dataset.s) return;
       let v = t.type === 'checkbox' ? t.checked : t.value;
-      if (t.dataset.kind === 'number') v = Number(String(v).replace(',', '.')) || 0;
+      if (t.dataset.kind === 'number') v = num(v);
       if (t.dataset.kind === 'lines') v = v.split('\n').map(x => x.trim()).filter(Boolean);
       setPath(sDraft, t.dataset.s, v);
       dirty = true;
@@ -203,10 +267,11 @@
         const files = await pickFiles(false);
         if (!files.length) return;
         await busy(b, async () => {
-          const [url] = await uploadFiles(files);
-          setPath(sDraft, b.dataset.uploadS, url);
-          $(`[data-img-s="${b.dataset.uploadS}"]`).src = url;
+          const [p] = await uploadFiles(files);
+          setPath(sDraft, b.dataset.uploadS, p);
+          $(`[data-img-s="${b.dataset.uploadS}"]`).src = imgSrc(p);
           dirty = true;
+          toast('Foto enviada. Clique em “Salvar alterações”.');
         });
       }
       const rm = e.target.closest('[data-remove-s]');
@@ -220,32 +285,35 @@
   function sImage(path, label, hint) {
     const v = getPath(sDraft, path);
     return `<div class="field full"><label>${label}</label>
-      <div class="single-img"><img data-img-s="${path}" src="${esc(v || noImg)}" alt="">
+      <div class="single-img"><img data-img-s="${path}" src="${esc(imgSrc(v))}" alt="">
       <div style="display:grid;gap:8px"><button type="button" class="mini" data-upload-s="${path}">Enviar foto</button><button type="button" class="mini mini--danger" data-remove-s="${path}">Remover</button>${hint ? `<small class="hint" style="max-width:40ch">${hint}</small>` : ''}</div></div></div>`;
   }
-  function saveBar() {
-    return `<div class="savebar"><button class="btn btn--primary" data-save-settings>Salvar alterações</button></div>`;
+  const saveBar = () => `<div class="savebar"><button class="btn btn--primary" data-save-settings>Salvar alterações</button></div>`;
+  function normalizeSettings(s) {
+    s.whatsapp = String(s.whatsapp || '').replace(/\D/g, '');
+    s.instagram = String(s.instagram || '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/.*$/, '');
+    s.freeShippingOver = num(s.freeShippingOver);
+    return s;
   }
-  function bindSave(el) {
+  function settingsTab(el, html, message) {
+    sDraft = clone(D.settings);
+    el.innerHTML = html();
+    bindSettings(el);
     el.addEventListener('click', async e => {
       const b = e.target.closest('[data-save-settings]');
       if (!b) return;
       await busy(b, async () => {
-        const r = await req('PUT', '/api/admin/settings', sDraft);
-        D.settings = r.settings;
+        const before = D.settings;
+        D.settings = normalizeSettings(clone(sDraft));
+        try { await save(message); }
+        catch (err) { D.settings = before; throw err; }
         sDraft = clone(D.settings);
         dirty = false;
-        toast('Alterações salvas ✦');
+        savedToast();
         const logo = $('.topbar .logo__name');
         if (logo) logo.textContent = D.settings.storeName;
       });
     });
-  }
-  function settingsTab(el, html) {
-    sDraft = clone(D.settings);
-    el.innerHTML = html();
-    bindSettings(el);
-    bindSave(el);
   }
 
   /* ---------------------------------------------------------- produtos */
@@ -255,26 +323,23 @@
 
   function tabProducts(el) {
     el.innerHTML = `
-      ${pwWarning()}
       <div class="panel__head">
-        <div><h2>Produtos</h2><p>Cadastre e edite pijamas e pantufas: fotos, nomes, preços, descrições e tamanhos.</p></div>
+        <div><h2>Produtos</h2><p>Cadastre e edite as peças: fotos, nomes, preços, descrições e tamanhos.</p></div>
         <button class="btn btn--primary" id="newProd">+ Novo produto</button>
       </div>
       <div class="toolbar">
         <input type="text" id="fQ" placeholder="Buscar pelo nome…" value="${esc(filter.q)}">
-        <select id="fCat"><option value="">Todas as categorias</option>${D.categories.map(c => `<option value="${c.slug}" ${filter.cat === c.slug ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+        <select id="fCat"><option value="">Todas as categorias</option>${D.categories.map(c => `<option value="${c.slug}" ${filter.cat === c.slug ? 'selected' : ''}>${esc(c.name)}${c.hidden ? ' (fora do site)' : ''}</option>`).join('')}</select>
       </div>
       <div class="plist" id="plist"></div>`;
     const list = $('#plist', el);
     function draw() {
       const q = filter.q.toLowerCase();
       const filtered = !!(q || filter.cat);
-      const items = D.products.filter(p =>
-        (!q || p.name.toLowerCase().includes(q)) &&
-        (!filter.cat || p.category === filter.cat));
+      const items = D.products.filter(p => (!q || p.name.toLowerCase().includes(q)) && (!filter.cat || p.category === filter.cat));
       list.innerHTML = items.length ? items.map(p => `
-        <div class="prow ${p.active === false ? 'inactive' : ''}" data-id="${p.id}">
-          <img src="${esc((p.images || [])[0] || noImg)}" alt="">
+        <div class="prow ${p.active === false || catHidden(p.category) ? 'inactive' : ''}" data-id="${p.id}">
+          <img src="${esc(imgSrc((p.images || [])[0]))}" alt="">
           <div>
             <div class="prow__name">${esc(p.name)}</div>
             <div class="prow__meta">
@@ -291,7 +356,7 @@
             ${filtered ? '' : `<button class="mini mini--icon" data-act="up" title="Subir">↑</button><button class="mini mini--icon" data-act="down" title="Descer">↓</button>`}
             <button class="mini" data-act="edit">Editar</button>
             <button class="mini" data-act="dup">Duplicar</button>
-            <a class="mini" href="/produto/${p.id}" target="_blank" rel="noopener">Ver</a>
+            <a class="mini" href="../#/produto/${p.id}" target="_blank" rel="noopener">Ver</a>
             <button class="mini mini--danger" data-act="del">Excluir</button>
           </div>
         </div>`).join('') : `<div class="empty"><h3>Nenhum produto encontrado</h3></div>`;
@@ -307,45 +372,43 @@
       const idx = D.products.findIndex(p => p.id === id);
       const p = D.products[idx];
       const act = b.dataset.act;
-      if (act === 'edit') openEditor(p);
+      if (act === 'edit') return openEditor(p);
+      const before = clone(D.products);
+      let msg;
       if (act === 'dup') {
         const copy = clone(p);
         copy.name = p.name + ' (cópia)';
+        copy.id = uniqueSlug(copy.name, D.products.map(x => x.id));
         copy.active = false;
-        await busy(b, async () => {
-          const r = await req('POST', '/api/admin/products', copy);
-          D.products.unshift(r.product);
-          draw();
-          toast('Cópia criada (oculta). Edite e deixe visível.');
-        });
-      }
-      if (act === 'del') {
+        D.products.splice(idx + 1, 0, copy);
+        msg = 'Produto duplicado: ' + p.name;
+      } else if (act === 'del') {
         if (!confirm(`Excluir "${p.name}"? Isso não pode ser desfeito.`)) return;
-        await busy(b, async () => {
-          await req('DELETE', '/api/admin/products/' + id);
-          D.products.splice(idx, 1);
-          draw();
-          toast('Produto excluído');
-        });
-      }
-      if (act === 'up' || act === 'down') {
+        D.products.splice(idx, 1);
+        msg = 'Produto excluído: ' + p.name;
+      } else if (act === 'up' || act === 'down') {
         const j = act === 'up' ? idx - 1 : idx + 1;
         if (j < 0 || j >= D.products.length) return;
         [D.products[idx], D.products[j]] = [D.products[j], D.products[idx]];
-        draw();
-        try { await req('PUT', '/api/admin/products/order', { ids: D.products.map(x => x.id) }); }
-        catch (err) { toast(err.message); }
-      }
+        msg = 'Ordem dos produtos';
+      } else return;
+      draw();
+      await busy(b, async () => {
+        try { await save(msg); }
+        catch (err) { D.products = before; draw(); throw err; }
+        savedToast();
+        if (act === 'dup') toast('Cópia criada (oculta). Edite e deixe visível.');
+      });
     });
   }
 
   function openEditor(product) {
     const isNew = !product;
     const d = product ? clone(product) : {
-      name: '', category: (D.categories[0] || {}).slug || '', price: '', oldPrice: '', weight: 300,
+      name: '', category: (D.categories.find(c => !c.hidden) || D.categories[0] || {}).slug || '', price: '', oldPrice: '', weight: 300,
       description: '', details: '', images: [],
       options: [{ name: 'Tamanho', values: ['P', 'M', 'G', 'GG'] }],
-      isNew: false, featured: false, soldOut: false, active: true
+      featured: false, soldOut: false, active: true
     };
     d.options = (d.options || []).map(o => ({ name: o.name, values: Array.isArray(o.values) ? o.values.join(', ') : o.values }));
     let changed = false;
@@ -375,7 +438,7 @@
             <div class="field"><label>Categoria</label><select data-f="category">${D.categories.map(c => `<option value="${c.slug}" ${d.category === c.slug ? 'selected' : ''}>${esc(c.name)}${c.hidden ? ' (fora do site)' : ''}</option>`).join('')}</select></div>
             ${f('price', 'Preço (R$)', { type: 'number', attrs: 'step="0.01" min="0"', placeholder: '149,90' })}
             ${f('oldPrice', 'Preço antigo (R$) — opcional', { type: 'number', attrs: 'step="0.01" min="0"', hint: 'Aparece riscado, para mostrar promoção.' })}
-            ${f('weight', 'Peso com embalagem (gramas)', { type: 'number', attrs: 'step="1" min="1"', hint: 'Usado para calcular o frete. Pijama ≈ 300g · Kit ≈ 550g · Pantufa ≈ 400g' })}
+            ${f('weight', 'Peso com embalagem (gramas)', { type: 'number', attrs: 'step="1" min="1"', hint: 'Usado para calcular o frete. Pijama ≈ 300g · Kit ≈ 550g' })}
             ${f('description', 'Descrição', { full: true, textarea: true, rows: 4, placeholder: 'Conte como é a peça, o tecido, o caimento…' })}
             ${f('details', 'Detalhes (composição, cuidados…)', { full: true, textarea: true, rows: 3, hint: 'Uma informação por linha.' })}
           </div>
@@ -411,7 +474,7 @@
     function drawImgs() {
       $('#edImgs', wrap).innerHTML = d.images.map((u, i) => `
         <div class="imgs__item" data-i="${i}">
-          <img src="${esc(u)}" alt="">
+          <img src="${esc(imgSrc(u))}" alt="">
           ${i === 0 ? '<span class="badge badge--new cover">Capa</span>' : ''}
           <div class="imgs__tools">
             ${i > 0 ? '<button type="button" data-im="left" title="Mover para a esquerda">←</button>' : ''}
@@ -427,7 +490,7 @@
           <input type="text" data-on value="${esc(o.name)}" placeholder="Ex.: Tamanho">
           <input type="text" data-ov value="${esc(o.values)}" placeholder="P, M, G, GG">
           <button type="button" class="mini mini--icon mini--danger" data-orm title="Remover opção">✕</button>
-        </div>`).join('') || '<small class="hint">Sem opções: o cliente compra sem escolher tamanho.</small>';
+        </div>`).join('') || '<small class="hint">Sem opções: a cliente compra sem escolher tamanho.</small>';
     }
     drawImgs();
     drawOpts();
@@ -438,8 +501,8 @@
       btn.innerHTML = '<span class="spinner"></span>Enviando…';
       btn.disabled = true;
       try {
-        const urls = await uploadFiles(files);
-        d.images.push(...urls);
+        const paths = await uploadFiles(files);
+        d.images.push(...paths);
         changed = true;
       } catch (e) { toast(e.message); }
       drawImgs();
@@ -477,31 +540,45 @@
       if (e.target.closest('#addOpt')) { d.options.push({ name: '', values: '' }); drawOpts(); $$('[data-on]', wrap).pop().focus(); return; }
       const orm = e.target.closest('[data-orm]');
       if (orm) { d.options.splice(+orm.closest('[data-o]').dataset.o, 1); changed = true; return drawOpts(); }
-      if (e.target.closest('[data-del]')) {
+      const del = e.target.closest('[data-del]');
+      if (del) {
         if (!confirm(`Excluir "${product.name}"? Isso não pode ser desfeito.`)) return;
-        try {
-          await req('DELETE', '/api/admin/products/' + product.id);
+        const before = D.products;
+        await busy(del, async () => {
           D.products = D.products.filter(p => p.id !== product.id);
-          close(true); renderTab(); toast('Produto excluído');
-        } catch (err) { toast(err.message); }
+          try { await save('Produto excluído: ' + product.name); }
+          catch (err) { D.products = before; throw err; }
+          close(true); renderTab(); savedToast();
+        });
         return;
       }
       const sv = e.target.closest('[data-save]');
       if (sv) {
         if (!String(d.name).trim()) { toast('Dê um nome ao produto.'); $('[data-f="name"]', wrap).focus(); return; }
-        if (!(Number(d.price) > 0)) { toast('Informe o preço.'); $('[data-f="price"]', wrap).focus(); return; }
-        const body = Object.assign({}, d, { options: d.options.map(o => ({ name: o.name, values: String(o.values).split(',') })) });
+        if (!(num(d.price) > 0)) { toast('Informe o preço.'); $('[data-f="price"]', wrap).focus(); return; }
+        const clean = {
+          id: product ? product.id : uniqueSlug(d.name, D.products.map(x => x.id)),
+          name: String(d.name).trim(),
+          category: d.category,
+          price: round2(num(d.price)),
+          oldPrice: round2(num(d.oldPrice)),
+          description: String(d.description || ''),
+          details: String(d.details || ''),
+          images: d.images.slice(0, 12),
+          options: d.options
+            .map(o => ({ name: String(o.name).trim(), values: String(o.values).split(',').map(v => v.trim()).filter(Boolean) }))
+            .filter(o => o.name && o.values.length),
+          featured: !!d.featured, soldOut: !!d.soldOut, active: d.active !== false,
+          weight: Math.max(1, Math.round(num(d.weight) || 300))
+        };
+        const before = D.products;
         await busy(sv, async () => {
-          if (isNew) {
-            const r = await req('POST', '/api/admin/products', body);
-            D.products.unshift(r.product);
-          } else {
-            const r = await req('PUT', '/api/admin/products/' + product.id, body);
-            D.products = D.products.map(p => (p.id === product.id ? r.product : p));
-          }
+          D.products = isNew ? [clean, ...D.products] : D.products.map(p => (p.id === product.id ? Object.assign({}, p, clean) : p));
+          try { await save((isNew ? 'Novo produto: ' : 'Produto editado: ') + clean.name); }
+          catch (err) { D.products = before; throw err; }
           close(true);
           renderTab();
-          toast('Produto salvo ✦');
+          savedToast();
         });
       }
     });
@@ -527,14 +604,14 @@
         const n = D.products.filter(p => p.category === c.slug).length;
         return `
         <div class="cat-row" data-i="${i}" style="${c.hidden ? 'opacity:.6' : ''}">
-          <img src="${esc(c.image || noImg)}" alt="">
+          <img src="${esc(imgSrc(c.image))}" alt="">
           <div class="fields">
             <div class="field"><label>Nome</label><input type="text" data-c="name" value="${esc(c.name)}"></div>
             <div class="field"><label>Descrição</label><textarea data-c="description" rows="2">${esc(c.description)}</textarea></div>
             <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
               <label class="check"><input type="checkbox" data-c="visible" ${c.hidden ? '' : 'checked'}> Mostrar no site</label>
               <label class="check">Cor de fundo <input type="color" data-c="color" value="${esc(c.color || '#E8DDD1')}"></label>
-              <small class="hint">${c.slug ? `Endereço: /colecao/${esc(c.slug)} · ${n} produto(s)` : 'Nova — salve para criar'}</small>
+              <small class="hint">${c.slug ? `${n} produto(s)` : 'Nova — salve para criar'}</small>
             </div>
           </div>
           <div class="side">
@@ -573,7 +650,7 @@
       if (a === 'down' && i < cats.length - 1) { [cats[i + 1], cats[i]] = [cats[i], cats[i + 1]]; dirty = true; draw(); }
       if (a === 'del') {
         const n = D.products.filter(p => p.category === c.slug).length;
-        if (!confirm(n ? `A categoria "${c.name}" tem ${n} produto(s). Eles deixarão de aparecer nas coleções até você trocar a categoria deles. Excluir?` : `Excluir a categoria "${c.name}"?`)) return;
+        if (!confirm(n ? `A categoria "${c.name}" tem ${n} produto(s). Eles deixarão de aparecer até você trocar a categoria deles. Excluir? (Para só esconder, desmarque “Mostrar no site”.)` : `Excluir a categoria "${c.name}"?`)) return;
         cats.splice(i, 1); dirty = true; draw();
       }
     });
@@ -583,90 +660,34 @@
       $$('[data-c="name"]', list).pop().select();
     });
     $('#saveCats', el).addEventListener('click', e => busy(e.currentTarget, async () => {
-      const r = await req('PUT', '/api/admin/categories', { categories: cats });
-      D.categories = r.categories;
+      const out = [];
+      for (const c of cats) {
+        const name = String(c.name || '').trim();
+        if (!name) continue;
+        const slug = c.slug || uniqueSlug(name, out.map(x => x.slug).concat(cats.map(x => x.slug).filter(Boolean)));
+        out.push({ slug, name, description: String(c.description || ''), image: c.image || '', color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#E8DDD1', hidden: !!c.hidden });
+      }
+      const before = D.categories;
+      D.categories = out;
+      try { await save('Categorias atualizadas'); }
+      catch (err) { D.categories = before; throw err; }
       dirty = false;
-      toast('Categorias salvas ✦');
+      savedToast();
       renderTab();
     }));
-  }
-
-  /* ---------------------------------------------------------- pedidos */
-  const STATUS = [['novo', 'Novo'], ['confirmado', 'Pago / confirmado'], ['enviado', 'Enviado'], ['entregue', 'Entregue'], ['cancelado', 'Cancelado']];
-  function tabOrders(el) {
-    const fmtDate = s => new Date(s).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-    el.innerHTML = `
-      <div class="panel__head"><div><h2>Pedidos</h2><p>Pedidos feitos pelo site. A cliente é direcionada ao seu WhatsApp com o pedido pronto; aqui você acompanha e atualiza o status.</p></div></div>
-      <div class="orders">${D.orders.length ? D.orders.map(o => `
-        <details class="order" data-id="${o.id}">
-          <summary>
-            <span class="order__num">#${o.number}</span>
-            <span class="order__who">${esc(o.customer.name || 'Sem nome')}<small>${fmtDate(o.createdAt)} · ${esc(o.customer.city)}/${esc(o.customer.uf)} · ${esc(o.shipping.name)}</small></span>
-            <span class="order__total">${brl(o.total)}</span>
-            <span class="status status--${o.status}">${esc((STATUS.find(s => s[0] === o.status) || [, o.status])[1])}</span>
-          </summary>
-          <div class="order__body">
-            <div>
-              <h4>Itens</h4>
-              <ul>${o.items.map(i => `<li>${i.qty}× ${esc(i.name)}${Object.keys(i.sel || {}).length ? ' — ' + esc(Object.entries(i.sel).map(([k, v]) => k + ': ' + v).join(' · ')) : ''} · ${brl(i.price * i.qty)}</li>`).join('')}</ul>
-              <p style="margin-top:12px">Subtotal: ${brl(o.subtotal)} · Entrega: ${o.shipping.price ? brl(o.shipping.price) : (o.shipping.id === 'uber' ? 'Uber (cliente paga no app)' : 'Grátis')} · <b>Total: ${brl(o.total)}</b></p>
-            </div>
-            <div>
-              <h4>Entrega</h4>
-              <p>${esc(o.customer.street)}, ${esc(o.customer.number)}${o.customer.complement ? ' - ' + esc(o.customer.complement) : ''}<br>${esc(o.customer.neighborhood)}${o.customer.neighborhood ? ' - ' : ''}${esc(o.customer.city)}/${esc(o.customer.uf)} · CEP ${esc(o.customer.cep.replace(/(\d{5})(\d{3})/, '$1-$2'))}</p>
-              ${o.customer.note ? `<p><i>Obs.: ${esc(o.customer.note)}</i></p>` : ''}
-              <div class="field" style="margin-top:12px"><label>Status</label><select data-status>${STATUS.map(([k, t]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-              <div class="field" style="margin-top:10px"><label>Anotação interna</label><input type="text" data-note value="${esc(o.adminNote || '')}" placeholder="Ex.: código de rastreio, forma de pagamento…"></div>
-              <button class="mini mini--danger" data-delorder style="margin-top:12px">Excluir pedido</button>
-            </div>
-          </div>
-        </details>`).join('') : '<div class="empty"><h3>Nenhum pedido ainda</h3><p>Quando alguém finalizar uma compra pelo site, ela aparece aqui.</p></div>'}</div>`;
-    const find = t => D.orders.find(o => o.id === t.closest('[data-id]').dataset.id);
-    el.addEventListener('change', async e => {
-      const o = find(e.target);
-      try {
-        if (e.target.matches('[data-status]')) {
-          await req('PUT', '/api/admin/orders/' + o.id, { status: e.target.value });
-          o.status = e.target.value;
-          const badge = $('.status', e.target.closest('.order'));
-          badge.className = 'status status--' + o.status;
-          badge.textContent = STATUS.find(s => s[0] === o.status)[1];
-          const n = D.orders.filter(x => x.status === 'novo').length;
-          const c = $('[data-tab="pedidos"]');
-          c.innerHTML = 'Pedidos' + (n ? `<span class="count">${n}</span>` : '');
-          toast('Status atualizado');
-        }
-        if (e.target.matches('[data-note]')) {
-          await req('PUT', '/api/admin/orders/' + o.id, { adminNote: e.target.value });
-          o.adminNote = e.target.value;
-          toast('Anotação salva');
-        }
-      } catch (err) { toast(err.message); }
-    });
-    el.addEventListener('click', async e => {
-      if (!e.target.matches('[data-delorder]')) return;
-      const o = find(e.target);
-      if (!confirm(`Excluir o pedido #${o.number}?`)) return;
-      try {
-        await req('DELETE', '/api/admin/orders/' + o.id);
-        D.orders = D.orders.filter(x => x !== o);
-        renderApp();
-      } catch (err) { toast(err.message); }
-    });
   }
 
   /* ---------------------------------------------------------- textos */
   function tabTexts(el) {
     settingsTab(el, () => `
-      ${pwWarning()}
       <div class="panel__head"><div><h2>Textos & fotos</h2><p>Tudo o que aparece escrito na loja. Dica: nos títulos, coloque palavras entre *asteriscos* para elas aparecerem em itálico.</p></div></div>
       <div class="card-a"><h3>Marca</h3><p class="hint">Nome e frases que aparecem no topo e no rodapé.</p>
         <div class="grid-a">
           ${sField('storeName', 'Nome da loja')}
-          ${sField('logoTag', 'Texto abaixo do nome', { placeholder: 'Pijamas & Pantufas' })}
+          ${sField('logoTag', 'Texto abaixo do nome', { placeholder: 'Homewear e Lifestyle' })}
           ${sField('tagline', 'Slogan', { full: true })}
           ${sField('signature', 'Assinatura (aparece como “by …”)', { placeholder: 'Débora Abrão', hint: 'Deixe vazio para esconder a assinatura.' })}
-          ${sField('announcement', 'Faixa de aviso (topo do site)', { full: true, hint: 'Deixe vazio para esconder a faixa.' })}
+          ${sField('announcement', 'Faixa de aviso (topo do site)', { hint: 'Deixe vazio para esconder a faixa.' })}
         </div>
       </div>
       <div class="card-a"><h3>Destaque principal (início)</h3><p class="hint">A primeira coisa que a cliente vê ao chegar pelo anúncio.</p>
@@ -692,18 +713,18 @@
           ${sField('instagramText', 'Texto')}
         </div>
       </div>
-      ${saveBar()}`);
+      ${saveBar()}`, 'Textos atualizados');
   }
 
   /* ---------------------------------------------------------- frete */
   function tabShipping(el) {
-    const regions = Object.keys(D.settings.shippingTable);
+    const regions = Object.keys(D.settings.shippingTable || {});
     settingsTab(el, () => `
       <div class="panel__head"><div><h2>Frete & entrega</h2><p>Como o frete é calculado no carrinho, a partir do CEP da cliente.</p></div></div>
-      <div class="card-a"><h3>Origem dos envios</h3>
+      <div class="card-a"><h3>Frete grátis</h3>
         <div class="grid-a">
-          ${sField('originCep', 'CEP de onde você envia', { hint: 'Usado no cálculo dos Correios.' })}
           ${sField('freeShippingOver', 'Frete grátis no PAC acima de (R$)', { type: 'number', hint: 'Coloque 0 para desativar.' })}
+          ${sField('package.embalagemGramas', 'Peso da caixa/embalagem (g)', { type: 'number' })}
         </div>
       </div>
       <div class="card-a"><h3>Retirada via Uber — Goiânia e região</h3><p class="hint">Aparece como opção só para CEPs das cidades abaixo. A cliente pede o Uber Flash/Moto e paga a corrida no app.</p>
@@ -716,7 +737,7 @@
         </div>
       </div>
       <div class="card-a"><h3>Tabela de preços dos Correios</h3>
-        <p class="hint">Valores para o 1º kg (preço base) e para cada kg adicional, por região de destino. Confira os preços atuais no site dos Correios saindo do seu CEP e ajuste aqui. Se você ativar a integração com contrato (abaixo), o preço oficial é buscado automaticamente e esta tabela vira reserva.</p>
+        <p class="hint">Valores para o 1º kg (preço base) e para cada kg adicional, por região de destino. Confira os preços atuais no site dos Correios saindo do seu CEP e ajuste aqui.</p>
         <div class="table-wrap"><table class="table-ship">
           <thead><tr><th rowspan="2">Destino</th><th colspan="3" class="grp">PAC</th><th colspan="3" class="grp">SEDEX</th></tr>
           <tr><th>Base R$</th><th>+ kg R$</th><th>Prazo (dias)</th><th>Base R$</th><th>+ kg R$</th><th>Prazo (dias)</th></tr></thead>
@@ -728,39 +749,20 @@
           </tr>`).join('')}</tbody>
         </table></div>
       </div>
-      <div class="card-a"><h3>Embalagem padrão</h3>
-        <div class="grid-a" style="grid-template-columns:repeat(4,1fr)">
-          ${sField('package.comprimento', 'Comprimento (cm)', { type: 'number' })}
-          ${sField('package.largura', 'Largura (cm)', { type: 'number' })}
-          ${sField('package.altura', 'Altura (cm)', { type: 'number' })}
-          ${sField('package.embalagemGramas', 'Peso da caixa (g)', { type: 'number' })}
-        </div>
-      </div>
-      <div class="card-a"><h3>Integração oficial dos Correios (contrato)</h3>
-        <p class="hint">Para o preço exato e automático, os Correios exigem um contrato (pode ser o gratuito para pequenos negócios, feito em correios.com.br › “Correios Empresas”). Com ele você recebe usuário, código de acesso da API e cartão de postagem. Preencha abaixo e ative. Se a API falhar, a tabela acima é usada.</p>
-        <div class="grid-a">
-          ${sField('correios.enabled', 'Usar a API oficial dos Correios', { type: 'checkbox', full: true })}
-          ${sField('correios.usuario', 'Usuário (Meu Correios)')}
-          ${sField('correios.codigoAcesso', 'Código de acesso à API', { type: 'password', attrs: 'autocomplete="off"' })}
-          ${sField('correios.cartaoPostagem', 'Nº do cartão de postagem')}
-          ${sField('correios.contrato', 'Nº do contrato (opcional)')}
-          ${sField('correios.dr', 'DR (opcional)')}
-          ${sField('correios.pacCode', 'Código do serviço PAC', { hint: 'Padrão contrato: 03298' })}
-          ${sField('correios.sedexCode', 'Código do serviço SEDEX', { hint: 'Padrão contrato: 03220' })}
-        </div>
-      </div>
-      <div class="card-a"><h3>Testar cálculo</h3><p class="hint">Salve antes de testar. Simula o frete de 1 produto para um CEP.</p>
+      <div class="card-a"><h3>Testar cálculo</h3><p class="hint">Simula o frete de 1 produto para um CEP, com os valores desta tela (mesmo antes de salvar).</p>
         <form class="inline-form" id="testForm" style="max-width:420px"><input type="text" id="testCep" placeholder="CEP" inputmode="numeric" maxlength="9"><button class="btn btn--outline" type="submit">Testar</button></form>
         <div id="testOut"></div>
       </div>
-      ${saveBar()}`);
+      ${saveBar()}`, 'Frete atualizado');
     $('#testForm', el).addEventListener('submit', async e => {
       e.preventDefault();
       const out = $('#testOut', el);
+      const sample = D.products.find(x => x.active !== false && !x.soldOut && !catHidden(x.category)) || D.products[0];
+      if (!sample) { out.innerHTML = '<div class="alert">Cadastre um produto para testar.</div>'; return; }
       await busy(e.submitter || $('#testForm button', el), async () => {
         try {
-          const r = await req('POST', '/api/admin/test-shipping', { cep: $('#testCep', el).value });
-          out.innerHTML = `<p class="note">${esc([r.address.city, r.address.uf].filter(Boolean).join('/'))} · ${r.grams} g</p><ul class="ship-list">${r.options.map(o => `<li><span>${esc(o.name)}<small>${esc(o.prazo)}</small></span><b>${o.price ? brl(o.price) : 'R$ 0,00'}</b></li>`).join('')}</ul>`;
+          const r = await window.Frete.calcular($('#testCep', el).value, [{ product: sample, qty: 1 }], sDraft);
+          out.innerHTML = `<p class="note">${esc([r.address.city, r.address.uf].filter(Boolean).join('/'))} · ${r.grams} g (${esc(sample.name)})</p><ul class="ship-list">${r.options.map(o => `<li><span>${esc(o.name)}<small>${esc(o.prazo)}</small></span><b>${o.price ? brl(o.price) : 'R$ 0,00'}</b></li>`).join('')}</ul>`;
         } catch (err) { out.innerHTML = `<div class="alert">${esc(err.message)}</div>`; }
       });
     });
@@ -783,35 +785,32 @@
           ${sField('googleAdsConversionLabel', 'Rótulo da conversão', { placeholder: 'AbCdEfGhIjK' })}
         </div>
       </div>
-      ${saveBar()}`);
+      ${saveBar()}`, 'Contato atualizado');
   }
 
-  /* ---------------------------------------------------------- senha */
-  function tabPassword(el) {
+  /* ---------------------------------------------------------- acesso */
+  function tabAccess(el) {
     el.innerHTML = `
-      <div class="panel__head"><div><h2>Senha do painel</h2><p>Use uma senha que só você saiba.</p></div></div>
-      <div class="card-a" style="max-width:480px">
-        <form id="pwForm" style="display:grid;gap:14px">
-          <div class="field"><label>Senha atual</label><input type="password" id="pwCur" autocomplete="current-password" required></div>
-          <div class="field"><label>Nova senha</label><input type="password" id="pwNew" autocomplete="new-password" minlength="6" required></div>
-          <div class="field"><label>Repita a nova senha</label><input type="password" id="pwNew2" autocomplete="new-password" required></div>
-          <button class="btn btn--primary" type="submit">Trocar senha</button>
-        </form>
+      <div class="panel__head"><div><h2>Acesso</h2><p>Como o painel se conecta ao site.</p></div></div>
+      <div class="card-a" style="max-width:640px">
+        <h3>Conectado ao GitHub</h3>
+        <p class="hint">As alterações são gravadas no repositório <b>${GH.owner}/${GH.repo}</b> e o site se atualiza em cerca de 1 minuto.</p>
+        <p class="hint">A sua chave de acesso fica salva só neste navegador. Para usar o painel em outro aparelho (por exemplo, no celular), crie outra chave seguindo o passo a passo da tela de entrada.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+          <a class="btn btn--outline" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Gerenciar chaves no GitHub</a>
+          <button class="btn btn--primary" id="logout2">Sair deste aparelho</button>
+        </div>
+      </div>
+      <div class="card-a" style="max-width:640px">
+        <h3>Pedidos</h3>
+        <p class="hint">Os pedidos chegam direto no seu WhatsApp, já com itens, tamanhos, frete, total e endereço.</p>
       </div>`;
-    $('#pwForm', el).addEventListener('submit', async e => {
-      e.preventDefault();
-      if ($('#pwNew', el).value !== $('#pwNew2', el).value) { toast('As senhas novas não são iguais.'); return; }
-      await busy(e.submitter, async () => {
-        const r = await req('POST', '/api/admin/password', { current: $('#pwCur', el).value, next: $('#pwNew', el).value });
-        token = r.token;
-        localStorage.setItem('adminToken', token);
-        D.defaultPassword = false;
-        e.target.reset();
-        toast('Senha trocada ✦');
-      });
-    });
+    $('#logout2', el).addEventListener('click', logout);
   }
 
   /* ---------------------------------------------------------- início */
-  if (token) load(); else renderLogin();
+  if (token) {
+    root.innerHTML = '<div class="loading"><span class="spinner"></span></div>';
+    load().catch(e => renderLogin(e.message));
+  } else renderLogin();
 })();

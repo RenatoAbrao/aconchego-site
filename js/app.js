@@ -10,20 +10,16 @@
   const cepMask = s => { const d = digits(s).slice(0, 8); return d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d; };
   const fmtPhone = s => { const d = digits(s).replace(/^55/, ''); return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : s; };
 
-  const api = {
-    async get(url) {
-      const r = await fetch(url);
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || 'Não foi possível carregar.');
-      return j;
-    },
-    async post(url, body) {
-      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || 'Algo deu errado. Tente novamente.');
-      return j;
-    }
-  };
+  async function loadStore() {
+    const r = await fetch('dados/loja.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('Não foi possível carregar a loja. Tente atualizar a página.');
+    const d = await r.json();
+    const cats = (d.categories || []).filter(c => !c.hidden);
+    const visible = new Set(cats.map(c => c.slug));
+    return { settings: d.settings || {}, categories: cats, products: (d.products || []).filter(p => p.active !== false && visible.has(p.category)) };
+  }
+  const lineItems = items => items.map(i => ({ product: getProduct(i.id), qty: i.qty, sel: i.sel })).filter(i => i.product);
+  const calcShipping = (cep, items) => window.Frete.calcular(cep, lineItems(items), S());
 
   /* ================================================== ícones */
   const ICON = {
@@ -142,9 +138,9 @@
   /* ================================================== layout fixo */
   function navLinks() {
     return [
-      ['/', 'Início'],
-      ...store.categories.map(c => ['/colecao/' + c.slug, c.name.replace(/^Pijamas?\s+/i, '')]),
-      ['/contato', 'Contato']
+      ['#/', 'Início'],
+      ...store.categories.map(c => ['#/colecao/' + c.slug, c.name.replace(/^Pijamas?\s+/i, '')]),
+      ['#/contato', 'Contato']
     ];
   }
   function renderChrome() {
@@ -172,20 +168,20 @@
     $('#footer').innerHTML = `
       <div class="wrap footer__grid">
         <div>
-          <a href="/" class="logo"><span class="logo__name">${esc(s.storeName)}</span><span class="logo__tag">${esc(s.logoTag || '')}</span></a>
+          <a href="#/" class="logo"><span class="logo__name">${esc(s.storeName)}</span><span class="logo__tag">${esc(s.logoTag || '')}</span></a>
           <p>${esc(s.tagline)}</p>
           ${signature()}
         </div>
         <div>
           <h4>Coleções</h4>
-          <ul>${store.categories.map(c => `<li><a href="/colecao/${c.slug}">${esc(c.name)}</a></li>`).join('')}</ul>
+          <ul>${store.categories.map(c => `<li><a href="#/colecao/${c.slug}">${esc(c.name)}</a></li>`).join('')}</ul>
         </div>
         <div>
           <h4>Atendimento</h4>
           <ul>
             <li>${ICON.wa}<a href="${waUrl(s.whatsappMessage)}" target="_blank" rel="noopener">${esc(fmtPhone(s.whatsapp))}</a></li>
             ${s.instagram ? `<li>${ICON.ig}<a href="${igUrl()}" target="_blank" rel="noopener">@${esc(s.instagram)}</a></li>` : ''}
-            <li>${ICON.chat}<a href="/contato">Fale com a gente</a></li>
+            <li>${ICON.chat}<a href="#/contato">Fale com a gente</a></li>
           </ul>
         </div>
         <div>
@@ -196,7 +192,7 @@
           </ul>
         </div>
       </div>
-      <div class="wrap footer__bottom"><span>© ${year} ${esc(s.storeName)} · ${esc(s.logoTag || '')}${s.signature ? ' · by ' + esc(s.signature) : ''}</span><span><a href="/admin" style="opacity:.6">Área da gestora</a></span></div>`;
+      <div class="wrap footer__bottom"><span>© ${year} ${esc(s.storeName)} · ${esc(s.logoTag || '')}${s.signature ? ' · by ' + esc(s.signature) : ''}</span><span><a href="admin/" style="opacity:.6">Área da gestora</a></span></div>`;
   }
 
   /* ---------- drawers ---------- */
@@ -228,9 +224,9 @@
       <div class="drawer__body">
         ${items.length ? items.map(i => `
           <div class="cart-item" data-key="${esc(i.key)}">
-            <a href="/produto/${i.p.id}"><img src="${esc(prodImg(i.p))}" alt=""></a>
+            <a href="#/produto/${i.p.id}"><img src="${esc(prodImg(i.p))}" alt=""></a>
             <div>
-              <a href="/produto/${i.p.id}" class="cart-item__name">${esc(i.p.name)}</a>
+              <a href="#/produto/${i.p.id}" class="cart-item__name">${esc(i.p.name)}</a>
               <div class="cart-item__sel">${esc(selText(i.sel))}</div>
               <div class="cart-item__row">
                 <div class="qty qty--sm"><button type="button" data-dec aria-label="Diminuir">−</button><input type="number" value="${i.qty}" min="1" max="20" aria-label="Quantidade" data-qty><button type="button" data-inc aria-label="Aumentar">+</button></div>
@@ -238,12 +234,12 @@
               </div>
               <button class="cart-item__rm" data-rm>Remover</button>
             </div>
-          </div>`).join('') : `<div class="cart-empty"><span class="insta__handle">Ainda vazia</span><p>Que tal conhecer nossas coleções?</p><a class="btn btn--outline" href="/#colecoes">Ver coleções</a></div>`}
+          </div>`).join('') : `<div class="cart-empty"><span class="insta__handle">Ainda vazia</span><p>Que tal conhecer nossas coleções?</p><a class="btn btn--outline" href="#/colecoes">Ver coleções</a></div>`}
       </div>
       ${items.length ? `<div class="drawer__foot">
         <div class="row"><span>Subtotal</span><b>${brl(sub)}</b></div>
         <small>${free > 0 ? (sub >= free ? '✦ Você ganhou frete grátis no PAC!' : `Faltam ${brl(free - sub)} para frete grátis no PAC`) : 'Frete calculado na próxima etapa pelo CEP'}</small>
-        <a class="btn btn--primary btn--block" href="/checkout">Finalizar compra</a>
+        <a class="btn btn--primary btn--block" href="#/checkout">Finalizar compra</a>
         <button class="btn btn--ghost btn--block" data-close>Continuar comprando</button>
       </div>` : ''}`;
   }
@@ -270,7 +266,7 @@
     const off = p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
     return `
       <article class="card">
-        <a href="/produto/${p.id}" class="card__img" aria-label="${esc(p.name)}">
+        <a href="#/produto/${p.id}" class="card__img" aria-label="${esc(p.name)}">
           ${imgs.map(u => `<img src="${esc(u)}" alt="${esc(p.name)}" loading="lazy">`).join('')}
           <span class="card__badges">
             ${p.soldOut ? '<span class="badge badge--out">Esgotado</span>' : ''}
@@ -279,7 +275,7 @@
         </a>
         <div class="card__body">
           <div class="card__cat">${esc(catName(p.category))}</div>
-          <a href="/produto/${p.id}" class="card__name">${esc(p.name)}</a>
+          <a href="#/produto/${p.id}" class="card__name">${esc(p.name)}</a>
           ${priceHtml(p)}
         </div>
       </article>`;
@@ -308,13 +304,13 @@
             <h1>${richTitle(s.heroTitle)}</h1>
             <p class="lead">${esc(s.heroText)}</p>
             <div class="hero__actions">
-              <a href="/#colecoes" class="btn btn--primary">Conhecer a coleção</a>
+              <a href="#/colecoes" class="btn btn--primary">Conhecer a coleção</a>
               <a href="${waUrl(s.whatsappMessage)}" class="btn btn--outline" target="_blank" rel="noopener">${ICON.wa} Comprar no WhatsApp</a>
             </div>
           </div>
           <div class="hero__visual">
             <div class="arch"><img src="${esc(heroImg)}" alt="${esc(s.storeName)}"></div>
-            ${mf ? `<a href="/colecao/mae-e-filha" class="hero__badge">${ICON.heart.replace('<svg', '<svg width="20" height="20" style="color:var(--rosa)"')}<span><b>${esc(mf.name)}</b><br>combinando</span></a>` : ''}
+            ${mf ? `<a href="#/colecao/mae-e-filha" class="hero__badge">${ICON.heart.replace('<svg', '<svg width="20" height="20" style="color:var(--rosa)"')}<span><b>${esc(mf.name)}</b><br>combinando</span></a>` : ''}
           </div>
         </div>
       </section>
@@ -324,7 +320,7 @@
           <div class="section-head"><span class="eyebrow">Coleções</span><h2>Escolha o seu <em>jeito de estar em casa</em></h2></div>
           <div class="cats">
             ${store.categories.map(c => `
-              <a href="/colecao/${c.slug}" class="cat-card">
+              <a href="#/colecao/${c.slug}" class="cat-card">
                 <div class="cat-card__img"><img src="${esc(catImg(c))}" alt="${esc(c.name)}" loading="lazy"></div>
                 <h3>${esc(c.name)}</h3>
                 <p>${esc(c.description)}</p>
@@ -369,7 +365,7 @@
             <h2>${richTitle(s.aboutTitle)}</h2>
             <p>${esc(s.aboutText)}</p>
             ${signature()}
-            <a href="/contato" class="link-arrow" style="margin-top:18px">Fale com a gente</a>
+            <a href="#/contato" class="link-arrow" style="margin-top:18px">Fale com a gente</a>
           </div>
         </div>
       </section>
@@ -400,7 +396,7 @@
   }
 
   function catChips(active) {
-    return `<div class="chips">${store.categories.map(c => `<a class="chip ${c.slug === active ? 'active' : ''}" href="/colecao/${c.slug}">${esc(c.name)}</a>`).join('')}</div>`;
+    return `<div class="chips">${store.categories.map(c => `<a class="chip ${c.slug === active ? 'active' : ''}" href="#/colecao/${c.slug}">${esc(c.name)}</a>`).join('')}</div>`;
   }
 
   function viewCategory(slug) {
@@ -431,7 +427,7 @@
           <div class="gallery__main"><img id="mainImg" src="${esc(imgs[0])}" alt="${esc(p.name)}"><span class="card__badges">${p.soldOut ? '<span class="badge badge--out">Esgotado</span>' : ''}</span></div>
         </div>
         <div class="pdp__info">
-          <div class="crumbs"><a href="/">Início</a> / <a href="/colecao/${p.category}">${esc(catName(p.category))}</a></div>
+          <div class="crumbs"><a href="#/">Início</a> / <a href="#/colecao/${p.category}">${esc(catName(p.category))}</a></div>
           <h1>${esc(p.name)}</h1>
           ${priceHtml(p)}
           ${p.description ? `<p class="pdp__desc">${esc(p.description)}</p>` : ''}
@@ -463,7 +459,7 @@
       const root = $('#app');
       const updateWa = () => {
         const s = selText(sel);
-        $('#waBtn').href = waUrl(`Olá! Tenho interesse no *${p.name}*${s ? ' (' + s + ')' : ''}${qty > 1 ? ' — ' + qty + ' unidades' : ''} — ${brl(p.price)}\n${location.origin}/produto/${p.id}`);
+        $('#waBtn').href = waUrl(`Olá! Tenho interesse no *${p.name}*${s ? ' (' + s + ')' : ''}${qty > 1 ? ' — ' + qty + ' unidades' : ''} — ${brl(p.price)}\n${location.href.split('#')[0]}#/produto/${p.id}`);
       };
       updateWa();
       root.addEventListener('click', e => {
@@ -512,7 +508,7 @@
         cepIn.classList.remove('invalid');
         out.innerHTML = '<p class="note"><span class="spinner"></span> Calculando…</p>';
         try {
-          const r = await api.post('/api/shipping', { cep, items: [{ id: p.id, qty }] });
+          const r = await calcShipping(cep, [{ id: p.id, qty }]);
           localStorage.setItem('cep', cep);
           out.innerHTML = `${r.address.city ? `<p class="addr-found">${ICON.pin.replace('<svg', '<svg width="16" height="16"')} ${esc(r.address.city)}/${esc(r.address.uf)}</p>` : ''}
             <ul class="ship-list">${r.options.map(o => `<li><span>${esc(o.name)}<small>${esc(o.prazo)}</small></span><b>${o.price ? brl(o.price) : (o.id === 'uber' ? 'Pelo app' : 'Grátis')}</b></li>`).join('')}</ul>`;
@@ -529,7 +525,7 @@
     if (!items.length) {
       return {
         title: 'Finalizar compra',
-        html: pageHead('Sacola', 'Sua sacola está <em>vazia</em>', 'Escolha suas peças favoritas e volte aqui para finalizar.', `<div class="chips"><a class="btn btn--primary" href="/#colecoes">Ver coleções</a></div>`)
+        html: pageHead('Sacola', 'Sua sacola está <em>vazia</em>', 'Escolha suas peças favoritas e volte aqui para finalizar.', `<div class="chips"><a class="btn btn--primary" href="#/colecoes">Ver coleções</a></div>`)
       };
     }
     let saved = {};
@@ -623,7 +619,7 @@
         btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
         msg.innerHTML = '';
         try {
-          const r = await api.post('/api/shipping', { cep, items: cart.map(i => ({ id: i.id, qty: i.qty, sel: i.sel })) });
+          const r = await calcShipping(cep, cart);
           const changedCep = !ship || ship.address.cep !== r.address.cep;
           ship = r;
           localStorage.setItem('cep', cep);
@@ -669,22 +665,15 @@
         if (bad.length) { err.innerHTML = '<div class="alert">Preencha rua, número, cidade e UF.</div>'; $('#co' + bad[0]).focus(); return; }
         if (!shipId) { err.innerHTML = '<div class="alert">Escolha uma forma de entrega.</div>'; return; }
 
-        const btn = $('#finishBtn');
-        btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Enviando…';
-        const win = window.open('', '_blank');
-        try {
-          const r = await api.post('/api/orders', { items: cart.map(i => ({ id: i.id, qty: i.qty, sel: i.sel })), customer: c, shippingId: shipId });
-          localStorage.setItem('customer', JSON.stringify(c));
-          sessionStorage.setItem('lastOrder', JSON.stringify({ number: r.order.number, total: r.order.total, url: r.whatsappUrl }));
-          trackConversion(r.order.total, r.order.number);
-          cart = []; saveCart();
-          if (win) win.location.href = r.whatsappUrl;
-          navigate('/pedido/' + r.order.number);
-        } catch (e2) {
-          if (win) win.close();
-          err.innerHTML = `<div class="alert">${esc(e2.message)}</div>`;
-          btn.disabled = false; btn.innerHTML = `${ICON.wa} Finalizar pelo WhatsApp`;
-        }
+        const option = ship.options.find(o => o.id === shipId);
+        const r = window.Frete.pedido({ items: lineItems(cart), customer: c, option, settings: S() });
+        localStorage.setItem('customer', JSON.stringify(c));
+        sessionStorage.setItem('lastOrder', JSON.stringify({ number: r.number, total: r.total, url: r.whatsappUrl }));
+        trackConversion(r.total, r.number);
+        window.open(r.whatsappUrl, '_blank');
+        onCartChange = null;
+        cart = []; saveCart();
+        navigate('/pedido/' + r.number);
       }
 
       onCartChange = () => {
@@ -710,7 +699,7 @@
         <h1>Obrigada pelo <em>carinho!</em></h1>
         <p>Seu pedido foi registrado${o.total ? ` no valor de <b>${brl(o.total)}</b>` : ''}. Agora é só enviar a mensagem no WhatsApp para combinarmos o pagamento e a entrega.</p>
         <a class="btn btn--wa" href="${esc(url)}" target="_blank" rel="noopener">${ICON.wa} Enviar pedido no WhatsApp</a>
-        <p style="margin-top:22px"><a href="/" class="link-arrow">Voltar para a loja</a></p>
+        <p style="margin-top:22px"><a href="#/" class="link-arrow">Voltar para a loja</a></p>
       </section>`
     };
   }
@@ -735,25 +724,28 @@
   }
 
   function viewNotFound() {
-    return { title: 'Página não encontrada', html: pageHead('Ops', 'Página não <em>encontrada</em>', 'Talvez esse produto tenha saído da coleção.', `<div class="chips"><a class="btn btn--primary" href="/">Voltar ao início</a></div>`) };
+    return { title: 'Página não encontrada', html: pageHead('Ops', 'Página não <em>encontrada</em>', 'Talvez esse produto tenha saído da coleção.', `<div class="chips"><a class="btn btn--primary" href="#/">Voltar ao início</a></div>`) };
   }
 
   /* ================================================== rotas */
+  const currentPath = () => (location.hash.replace(/^#/, '') || '/').replace(/\/+$/, '') || '/';
   function navigate(url, replace) {
-    history[replace ? 'replaceState' : 'pushState']({}, '', url);
-    render();
+    const h = '#' + url;
+    if (replace) { history.replaceState(null, '', h); render(); }
+    else if (location.hash === h) render();
+    else location.hash = h;
   }
   function render() {
-    const path = location.pathname.replace(/\/+$/, '') || '/';
+    const path = currentPath();
     onCartChange = null;
     closePanels();
     let m, v;
-    if (path === '/') v = viewHome();
+    if (path === '/' || path === '/colecoes') v = viewHome();
     else if (path === '/lancamentos') { navigate('/', true); return; }
     else if ((m = path.match(/^\/colecao\/([\w-]+)$/))) v = viewCategory(m[1]);
     else if ((m = path.match(/^\/produto\/([\w-]+)$/))) v = viewProduct(m[1]);
     else if (path === '/checkout') v = viewCheckout();
-    else if ((m = path.match(/^\/pedido\/(\d+)$/))) v = viewSuccess(m[1]);
+    else if ((m = path.match(/^\/pedido\/([\w-]+)$/))) v = viewSuccess(m[1]);
     else if (path === '/contato') v = viewContact();
     else v = viewNotFound();
 
@@ -764,34 +756,31 @@
     if (v.mount) v.mount();
     document.title = `${v.title} | ${S().storeName}`;
     $$('#nav a, #mobileMenu nav a').forEach(a => {
-      const h = a.getAttribute('href');
+      const h = a.getAttribute('href').replace(/^#/, '');
       a.classList.toggle('active', h === '/' ? path === '/' : path.startsWith(h));
     });
-    const anchor = location.hash && document.querySelector(location.hash);
-    if (anchor) setTimeout(() => anchor.scrollIntoView(), 0); else window.scrollTo(0, 0);
-    track('page_view', { page_path: location.pathname + location.search });
+    scrollForPath(path, false);
+    track('page_view', { page_path: '/' + path.replace(/^\//, '') });
   }
-
+  function scrollForPath(path, smooth) {
+    const target = path === '/colecoes' && document.getElementById('colecoes');
+    if (target) setTimeout(() => target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' }), 0);
+    else window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+  }
+  // clicar no link da página em que já está: fecha menus e rola
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[href]');
-    if (!a || a.target || a.hasAttribute('download') || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
-    const url = new URL(a.href, location.href);
-    if (url.origin !== location.origin || url.pathname.startsWith('/admin') || url.pathname.startsWith('/uploads')) return;
+    const a = e.target.closest('a[href^="#/"]');
+    if (!a || a.getAttribute('href') !== location.hash) return;
     e.preventDefault();
-    if (url.pathname + url.search === location.pathname + location.search) {
-      closePanels();
-      const target = url.hash && document.querySelector(url.hash);
-      if (target) target.scrollIntoView({ behavior: 'smooth' }); else window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    navigate(url.pathname + url.search + url.hash);
+    closePanels();
+    scrollForPath(currentPath(), true);
   });
-  window.addEventListener('popstate', render);
+  window.addEventListener('hashchange', render);
 
   /* ================================================== início */
   (async function boot() {
     try {
-      store = await api.get('/api/store');
+      store = await loadStore();
     } catch (e) {
       $('#app').innerHTML = `<div class="empty"><h3>Não foi possível carregar a loja</h3><p>${esc(e.message)}</p></div>`;
       return;
