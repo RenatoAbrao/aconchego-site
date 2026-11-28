@@ -7,6 +7,9 @@
 
 O site fica no GitHub Pages, de graça, e não depende do seu computador estar ligado.
 
+Todos os links, como o site funciona e as pendências estão anotados no arquivo **`CLAUDE.md`**.
+**Este repositório é público: nunca coloque senhas ou chaves nos arquivos.**
+
 ## Primeiro acesso ao painel (uma vez por aparelho)
 
 O painel grava as alterações direto no GitHub. Para isso ele precisa de uma **chave de acesso**:
