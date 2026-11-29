@@ -380,17 +380,16 @@
       .filter(x => x.list.length);
     let onScroll = null, focusIo = null;
     function mount() {
-      const bar = $('#catbar'), notice = $('#catNotice');
-      if (!bar) return;
-      const inner = bar.firstElementChild;
+      const notice = $('#catNotice');
+      if (!notice) return;
       let current = '', first = true, timer;
       const setActive = slug => {
         if (slug === current) return;
         const announce = !first && slug && Date.now() > catLock;
         current = slug; first = false;
-        $$('.catbar__chip', bar).forEach(a => a.classList.toggle('active', a.dataset.cat === slug));
-        const chip = slug && $(`.catbar__chip[data-cat="${slug}"]`, bar);
-        if (chip) inner.scrollTo({ left: chip.offsetLeft - inner.clientWidth / 2 + chip.offsetWidth / 2, behavior: 'smooth' });
+        // um menu só: o de cima marca a coleção que está na tela
+        const want = slug ? '#/colecao/' + slug : '#/';
+        $$('#nav a, #mobileMenu nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === want));
         if (announce) {
           notice.innerHTML = `Agora você está vendo <b>${esc(catName(slug))}</b>`;
           notice.classList.remove('show'); void notice.offsetWidth; notice.classList.add('show');
@@ -404,7 +403,7 @@
         requestAnimationFrame(() => {
           ticking = false;
           document.documentElement.style.setProperty('--hdr', $('#header').offsetHeight + 'px');
-          const line = bar.getBoundingClientRect().bottom + 60;
+          const line = $('#header').getBoundingClientRect().bottom + 60;
           let slug = '';
           $$('.feed__sec').forEach(sec => { if (sec.getBoundingClientRect().top <= line) slug = sec.dataset.cat; });
           setActive(slug);
@@ -437,10 +436,7 @@
         </div>
       </section>
 
-      <nav class="catbar" id="catbar" aria-label="Coleções">
-        <div class="catbar__inner">${cats.map(({ c }) => `<a href="#/colecao/${c.slug}" class="catbar__chip" data-cat="${c.slug}">${esc(shortName(c.name))}</a>`).join('')}</div>
-        <div class="cat-notice" id="catNotice" aria-live="polite"></div>
-      </nav>
+      <div class="cat-notice" id="catNotice" aria-live="polite"></div>
 
       <div class="feed" id="colecoes">
         ${cats.length ? cats.map(({ c, list }) => `
@@ -990,9 +986,8 @@
     const target = cm ? document.getElementById('cat-' + cm[1]) : (path === '/colecoes' && document.getElementById('colecoes'));
     if (!target) return window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
     setTimeout(() => {
-      const bar = document.getElementById('catbar');
       const hdr = $('#header');
-      const off = (hdr ? hdr.offsetHeight : 0) - (hdr && !hdr.classList.contains('scrolled') ? 20 : 0) + (bar ? bar.offsetHeight : 0) + 8;
+      const off = (hdr ? hdr.offsetHeight : 0) - (hdr && !hdr.classList.contains('scrolled') ? 20 : 0) + 8;
       window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - off), behavior: smooth ? 'smooth' : 'auto' });
     }, 0);
   }
