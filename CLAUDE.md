@@ -1,4 +1,4 @@
-# Aconchego · Pijamas & Homewear — by Débora Abrão
+# Aconchego · Homewear — by Débora Abrão
 
 Anotações do projeto, para retomar o trabalho sem precisar procurar nada.
 Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
@@ -58,7 +58,7 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 
 ## Marca
 
-- **Nome:** "Aconchego". Abaixo, em letras pequenas: "Pijamas & Homewear". Slogan: "O prazer de estar em casa". Assinatura: "by Débora Abrão".
+- **Nome:** "Aconchego". Abaixo, em letras pequenas: "Homewear". Slogan: "O prazer de estar em casa". Assinatura: "by Débora Abrão".
 - **Paleta:** #F5EFE9, #E8DDD1, #D9B9B1, #C6AE96, #72584D, #657568. **O verde (#657568) é a cor predominante.** Azul-bebê (#C9DCEB) só como brilho do céu (luas, estrelas, itálico do título).
 - **Visual:** céu verde com toque de azul-bebê no topo, no manifesto e nos cabeçalhos de página, com luas balançando e estrelas cadentes. Sempre minimalista.
 - **Início (29/11/2026):** topo verde compacto com botão "Ver os pijamas"; barra de coleções presa no topo que muda sozinha ao rolar (com aviso "Agora você está vendo…"); vitrine por coleção, cartões separados, no máximo 4 por fileira, animados ao rolar. Links de coleção (#/colecao/slug) abrem a vitrine já na coleção.
@@ -66,7 +66,8 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 - **Área interna:** fonte padrão do sistema, sem letras estilizadas; abre numa página de menu com um botão por função; no celular os formulários viram página inteira com "← Voltar".
 - **Fontes:** Cormorant Garamond (nome e títulos), Great Vibes (só a assinatura), Jost (textos).
 - **Tom:** minimalista e romântico, com empoderamento feminino.
-- **Coleções no site:** Mãe & Filha, Românticos, Clássicos e Estampas de Bichinhos. Infantil e Pantufas estão **ocultas, não apagadas**: para voltarem, basta marcar "Mostrar no site" no painel.
+- **Coleções no site (mesmo padrão de nome):** Pijamas Mãe & Filha, Pijamas Românticos, Pijamas Clássicos, Pijamas de Bichinhos e Pantufas. No menu aparecem curtas (sem "Pijamas"). Infantil está **oculta, não apagada**.
+- **Foco:** só pijamas femininos, de mãe e filha e pantufas. Não falar de casa/decoração nos textos (o slogan "O prazer de estar em casa" fica).
 - A seção de lançamentos/novidades foi removida a pedido.
 - **Cupom:** ACONCHEGO27, 5% na primeira compra, editável em *Cupom & contato*. **Não é divulgado no site** (a pedido); vale no checkout para quem tiver o código. Fica em `settings.coupon` no `dados/loja.json`. O site bloqueia o segundo uso só no mesmo aparelho (localStorage); o cupom vai escrito no pedido do WhatsApp para a Débora conferir.
 - **Identidade visual:** PDF e imagens das redes em `identidade-visual/` (só no computador, fora do Git). Para gerar de novo: `node identidade-visual/fonte/gerar.mjs`.

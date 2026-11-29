@@ -1022,7 +1022,7 @@
       <div class="card-a"><h3>Marca</h3><p class="hint">Nome e frases que aparecem no topo e no rodapé.</p>
         <div class="grid-a">
           ${sField('storeName', 'Nome da loja')}
-          ${sField('logoTag', 'Texto abaixo do nome', { placeholder: 'Pijamas & Homewear' })}
+          ${sField('logoTag', 'Texto abaixo do nome', { placeholder: 'Homewear' })}
           ${sField('tagline', 'Slogan', { full: true })}
           ${sField('signature', 'Assinatura (aparece como “by …”)', { placeholder: 'Débora Abrão', hint: 'Deixe vazio para esconder a assinatura.' })}
           ${sField('announcement', 'Faixa de aviso (topo do site)', { hint: 'Deixe vazio para esconder a faixa.' })}

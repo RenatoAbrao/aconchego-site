@@ -1,17 +1,17 @@
 {
   "settings": {
     "storeName": "Aconchego",
-    "logoTag": "Pijamas & Homewear",
+    "logoTag": "Homewear",
     "tagline": "O prazer de estar em casa",
-    "announcement": "Enviamos para todo o Brasil ✦ Goiânia e região: retirada via Uber ✦ Pijamas femininos e de mãe e filha",
+    "announcement": "Enviamos para todo o Brasil ✦ Goiânia e região: retirada via Uber ✦ Pijamas femininos, de mãe e filha e pantufas",
     "heroEyebrow": "Aconchego by Débora Abrão",
     "heroTitle": "O prazer de *estar em casa*",
-    "heroText": "Pijamas femininos e de mãe e filha, com tecidos macios e toques românticos, para a mulher que se escolhe todos os dias.",
+    "heroText": "Pijamas femininos, de mãe e filha e pantufas, com tecidos macios e toques românticos, para a mulher que se escolhe todos os dias.",
     "heroImage": "",
     "aboutTitle": "Um refúgio feito *para você*",
-    "aboutText": "A Aconchego nasceu do desejo de transformar a casa em refúgio. Cada peça é escolhida com olhar delicado e um propósito: vestir mulheres que cuidam de tudo e que merecem, também, ser cuidadas. E porque o amor também se veste junto, criamos peças para mães e filhas dividirem esses momentos.",
+    "aboutText": "A Aconchego nasceu do desejo de fazer do descanso um momento só seu. Cada pijama e cada pantufa são escolhidos com olhar delicado e um propósito: vestir mulheres que cuidam de tudo e que merecem, também, ser cuidadas. E porque o amor também se veste junto, criamos pijamas para mães e filhas dividirem esses momentos.",
     "instagramTitle": "Vem fazer parte do nosso aconchego",
-    "instagramText": "Inspirações de casa, autocuidado e looks de mãe e filha todos os dias.",
+    "instagramText": "Novos pijamas, pantufas e combinações de mãe e filha em primeira mão.",
     "whatsapp": "5562999999999",
     "whatsappMessage": "Olá! Vim pelo site da Aconchego e gostaria de mais informações ✨",
     "instagram": "aconchegohomewear",
@@ -140,7 +140,7 @@
   "categories": [
     {
       "slug": "mae-e-filha",
-      "name": "Mãe & Filha",
+      "name": "Pijamas Mãe & Filha",
       "description": "Laços que se vestem juntos: peças combinando para criar memórias.",
       "image": "",
       "color": "#D9B9B1",
@@ -164,8 +164,16 @@
     },
     {
       "slug": "bichinhos",
-      "name": "Estampas de Bichinhos",
+      "name": "Pijamas de Bichinhos",
       "description": "Estampas leves e divertidas para quem leva a vida com bom humor.",
+      "image": "",
+      "color": "#E8DDD1",
+      "hidden": false
+    },
+    {
+      "slug": "pantufas",
+      "name": "Pantufas",
+      "description": "Pezinhos quentinhos e macios do sofá até a cama.",
       "image": "",
       "color": "#E8DDD1",
       "hidden": false
@@ -174,14 +182,6 @@
       "slug": "infantil",
       "name": "Infantil",
       "description": "Conforto e fofura para os pequenos sonharem tranquilos.",
-      "image": "",
-      "color": "#E8DDD1",
-      "hidden": true
-    },
-    {
-      "slug": "pantufas",
-      "name": "Pantufas",
-      "description": "Pezinhos quentinhos e macios do sofá até a cama.",
       "image": "",
       "color": "#E8DDD1",
       "hidden": true

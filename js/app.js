@@ -200,10 +200,11 @@
   }
 
   /* ================================================== layout fixo */
+  const shortName = n => String(n || '').replace(/^Pijamas?\s+(de\s+)?/i, '');
   function navLinks() {
     return [
       ['#/', 'Início'],
-      ...store.categories.map(c => ['#/colecao/' + c.slug, c.name.replace(/^Pijamas?\s+/i, '')]),
+      ...store.categories.map(c => ['#/colecao/' + c.slug, shortName(c.name)]),
       ['#/contato', 'Contato']
     ];
   }
@@ -437,7 +438,7 @@
       </section>
 
       <nav class="catbar" id="catbar" aria-label="Coleções">
-        <div class="catbar__inner">${cats.map(({ c }) => `<a href="#/colecao/${c.slug}" class="catbar__chip" data-cat="${c.slug}">${esc(c.name)}</a>`).join('')}</div>
+        <div class="catbar__inner">${cats.map(({ c }) => `<a href="#/colecao/${c.slug}" class="catbar__chip" data-cat="${c.slug}">${esc(shortName(c.name))}</a>`).join('')}</div>
         <div class="cat-notice" id="catNotice" aria-live="polite"></div>
       </nav>
 

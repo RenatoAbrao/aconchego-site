@@ -1,4 +1,4 @@
-# Aconchego · Pijamas & Homewear — by Débora Abrão
+# Aconchego · Homewear — by Débora Abrão
 
 ## Endereços
 
