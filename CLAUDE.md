@@ -55,6 +55,7 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 2. O site precisa continuar estático, sem recursos que dependam de servidor.
 3. Nunca coloque segredos no repositório, porque ele é público.
 4. Depois de `git push`, o GitHub Pages publica em cerca de 1 minuto.
+5. Ao mudar CSS ou JS, troque o número `?v=` nos links de `index.html` e `admin/index.html` (ex.: `?v=20261129b` → `?v=20261130a`). Sem isso, o navegador de quem já visitou pode mostrar a versão antiga por um tempo.
 
 ## Marca
 
