@@ -41,7 +41,7 @@
   let D = null, sha = null;            // loja (público)
   let G = null, shaG = null, gErr = ''; // gestão (privado)
   let ACC = { v: 1, users: [] };       // acessos (público, criptografado)
-  let tab = localStorage.getItem('adminTab') || 'resumo';
+  let tab = 'menu'; // sempre abre no menu
   let dirty = false;
   let sDraft = null;
   const preview = {}; // fotos recém-enviadas (o site leva ~1 min para publicá-las)
@@ -194,7 +194,7 @@
       const w = document.createElement('div');
       w.className = 'modal-wrap modal-wrap--center';
       w.innerHTML = `<div class="modal modal--sm" role="dialog" aria-modal="true">
-        <div class="modal__head"><h3>${title}</h3><button class="icon-btn" data-v="" aria-label="Fechar">✕</button></div>
+        <div class="modal__head"><button type="button" class="modal__close" data-v="">← Voltar</button><h3>${title}</h3></div>
         <div class="modal__body">${html || ''}</div>
         <div class="modal__foot modal__foot--stack">${buttons.map((b, i) => `<button class="btn ${b.cls || 'btn--outline'}" data-v="${i}">${b.label}</button>`).join('')}</div></div>`;
       document.body.appendChild(w);
@@ -341,7 +341,7 @@
         <div class="login__card">
           <span class="logo__name">Aconchego</span>
           <span class="login__tag">Área interna</span>
-          <h1>${isSetup ? 'Criar <em>acesso</em>' : 'Entrar'}</h1>
+          <h1>${isSetup ? 'Criar acesso' : 'Entrar'}</h1>
           ${isSetup ? `<p class="hint" style="margin:-12px 0 18px">${ACC.users.length ? 'Use isto para criar outro usuário ou trocar a chave do GitHub.' : 'Primeiro acesso: escolha um usuário e uma senha. A chave do GitHub é pedida só agora.'}</p>` : ''}
           <form id="loginForm" autocomplete="on">
             <div class="field"><label for="lu">Usuário</label><input type="text" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: debora" value="${esc(isSetup ? '' : (localStorage.getItem('lastUser') || ''))}" required></div>
@@ -431,87 +431,79 @@
     }
   }
 
-  /* ---------------------------------------------------------- estrutura */
+  /* ---------------------------------------------------------- estrutura: menu com uma página para cada função */
   const IC = {
     resumo: '<path d="M4 19V10M10 19V5M16 19v-7M21 19H3"/>',
     pedidos: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
     produtos: '<path d="M10 6.2a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V10l8.3 6.1c.8.6.4 1.9-.6 1.9H4.3c-1 0-1.4-1.3-.6-1.9L12 10"/>',
     estoque: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
-    mais: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'
+    promocoes: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    despesas: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15.5 14.5h2.5"/>',
+    categorias: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    textos: '<path d="M5 6h14M5 11h14M5 16h9"/>',
+    frete: '<path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+    contato: '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M10 9.5l4 5"/>',
+    acesso: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
   };
-  const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-  const TABS = [
-    ['resumo', 'Resumo'], ['pedidos', 'Pedidos'], ['produtos', 'Produtos'], ['estoque', 'Estoque'],
-    ['promocoes', 'Promoções'], ['despesas', 'Despesas'],
-    ['categorias', 'Categorias'], ['textos', 'Textos & fotos'], ['frete', 'Frete'], ['contato', 'Cupom & contato'], ['acesso', 'Acesso']
+  const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ''}</svg>`;
+  const MENU = [
+    { titulo: 'Vendas', itens: [['pedidos', 'Pedidos', 'Quem chamou no WhatsApp. Marque se a venda fechou.'], ['resumo', 'Resumo', 'Vendas, lucro, despesas e estoque do mês.']] },
+    { titulo: 'Produtos', itens: [['produtos', 'Produtos', 'Cadastrar e editar peças, fotos e preços.'], ['estoque', 'Estoque', 'Quantidades por tamanho e compras de peças.'], ['promocoes', 'Promoções', 'Descontos por peça ou por coleção.']] },
+    { titulo: 'Dinheiro', itens: [['despesas', 'Despesas', 'Gastos da loja, mês a mês.']] },
+    { titulo: 'Loja', itens: [['categorias', 'Categorias', 'As coleções que aparecem no site.'], ['textos', 'Textos e fotos', 'Frases e fotos da página inicial.'], ['frete', 'Frete', 'Valores dos Correios e retirada via Uber.'], ['contato', 'Cupom e contato', 'Cupom, WhatsApp, Instagram e anúncios.']] },
+    { titulo: 'Conta', itens: [['acesso', 'Acesso', 'Usuários e senha.']] }
   ];
-  const MAIN = ['resumo', 'pedidos', 'produtos', 'estoque'];
+  const TABS = MENU.flatMap(g => g.itens.map(([k, t]) => [k, t]));
   const waiting = () => (G ? G.pedidos.filter(p => p.status === 'aguardando').length : 0);
   function renderApp() {
-    if (!TABS.some(t => t[0] === tab)) tab = 'resumo';
+    if (tab !== 'menu' && !TABS.some(t => t[0] === tab)) tab = 'menu';
     root.innerHTML = `
       <header class="topbar">
         <div class="topbar__inner">
-          <a class="logo" href="../" target="_blank" rel="noopener"><span class="logo__name">${esc(D.settings.storeName)}</span><span class="logo__tag">Área interna</span></a>
+          <button type="button" class="topbar__back" data-menu ${tab === 'menu' ? 'hidden' : ''}>← Menu</button>
+          <span class="topbar__brand">${esc(D.settings.storeName)} <small>área interna</small></span>
           <div class="topbar__actions">
-            <span class="topbar__user">Olá, ${esc(user || 'gestora')}</span>
-            <a class="btn btn--outline" href="../" target="_blank" rel="noopener">Ver loja</a>
-            <button class="btn btn--ghost" data-logout>Sair</button>
+            <a class="btn-plain" href="../" target="_blank" rel="noopener">Ver loja</a>
+            <button type="button" class="btn-plain" data-logout>Sair</button>
           </div>
         </div>
-        <nav class="tabs">${TABS.map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'active' : ''}">${t}${k === 'pedidos' ? '<span class="count" data-count></span>' : ''}</button>`).join('')}</nav>
       </header>
       ${DEMO ? '<div class="demo-bar"><span><b>Modo de teste</b> · dados de exemplo, guardados só neste navegador. Nada aqui muda o site de verdade.</span><button type="button" data-demo-reset>Recomeçar teste</button></div>' : ''}
-      <main class="panel" id="panel"></main>
-      <nav class="bnav" aria-label="Menu do painel">
-        ${MAIN.map(k => `<button data-tab="${k}" class="${k === tab ? 'active' : ''}"><span class="bnav__ico">${icon(k)}${k === 'pedidos' ? '<i data-count></i>' : ''}</span>${TABS.find(t => t[0] === k)[1]}</button>`).join('')}
-        <button data-more class="${MAIN.includes(tab) ? '' : 'active'}"><span class="bnav__ico">${icon('mais')}</span>Mais</button>
-      </nav>`;
+      <main class="panel" id="panel"></main>`;
     $$('[data-logout]').forEach(b => b.addEventListener('click', askLogout));
     const rd = $('[data-demo-reset]'); if (rd) rd.addEventListener('click', resetDemo);
-    $$('.tabs, .bnav', root).forEach(nav => nav.addEventListener('click', e => {
-      const b = e.target.closest('[data-tab]');
-      if (b) go(b.dataset.tab);
-      if (e.target.closest('[data-more]')) openMore();
-    }));
-    updateCount();
+    $('[data-menu]').addEventListener('click', () => go('menu'));
     renderTab();
   }
   function askLogout() { if (!dirty || confirm('Você tem alterações não salvas. Sair mesmo assim?')) logout(); }
   function go(k) {
     if (dirty && !confirm('Você tem alterações não salvas. Sair mesmo assim?')) return;
     tab = k;
-    localStorage.setItem('adminTab', tab);
-    $$('[data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
-    const more = $('[data-more]'); if (more) more.classList.toggle('active', !MAIN.includes(tab));
+    const back = $('[data-menu]'); if (back) back.hidden = tab === 'menu';
     renderTab();
-  }
-  function openMore() {
-    const w = document.createElement('div');
-    w.className = 'sheet-wrap';
-    w.innerHTML = `<div class="sheet" role="dialog" aria-label="Mais opções">
-      <div class="sheet__grab"></div>
-      ${TABS.filter(t => !MAIN.includes(t[0])).map(([k, t]) => `<button data-go="${k}" class="${k === tab ? 'active' : ''}">${t}</button>`).join('')}
-      <a href="../" target="_blank" rel="noopener">Ver loja ↗</a>
-      <button data-go="__sair" class="sheet__out">Sair</button>
-    </div>`;
-    document.body.appendChild(w);
-    w.addEventListener('click', e => {
-      const b = e.target.closest('[data-go]');
-      if (b) { w.remove(); return b.dataset.go === '__sair' ? askLogout() : go(b.dataset.go); }
-      if (e.target === w || e.target.closest('a')) w.remove();
-    });
   }
   function updateCount() {
     const n = waiting();
     $$('[data-count]').forEach(el => { el.textContent = n || ''; el.hidden = !n; });
   }
+  function tabMenu(el) {
+    el.innerHTML = `
+      <div class="menu-hello"><h2>Olá, ${esc(user || 'gestora')}</h2><p>O que você quer fazer agora?</p></div>
+      ${MENU.map(g => `<section class="menu-group"><h3>${g.titulo}</h3><div class="tiles">${g.itens.map(([k, t, d]) => `
+        <button type="button" class="tile" data-go="${k}">
+          <span class="tile__ico">${icon(k)}</span>
+          <span class="tile__txt"><b>${t}</b><small>${d}</small></span>
+          ${k === 'pedidos' ? '<i class="tile__count" data-count></i>' : ''}
+          <span class="tile__arrow" aria-hidden="true">›</span>
+        </button>`).join('')}</div></section>`).join('')}`;
+    el.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+  }
   function renderTab() {
     dirty = false;
     const fresh = $('#panel').cloneNode(false);
     $('#panel').replaceWith(fresh);
-    const views = { resumo: tabResumo, pedidos: tabPedidos, produtos: tabProducts, estoque: tabEstoque, promocoes: tabPromo, despesas: tabDespesas, categorias: tabCategories, textos: tabTexts, frete: tabShipping, contato: tabContact, acesso: tabAccess };
-    (views[tab] || tabResumo)(fresh);
+    const views = { menu: tabMenu, resumo: tabResumo, pedidos: tabPedidos, produtos: tabProducts, estoque: tabEstoque, promocoes: tabPromo, despesas: tabDespesas, categorias: tabCategories, textos: tabTexts, frete: tabShipping, contato: tabContact, acesso: tabAccess };
+    (views[tab] || tabMenu)(fresh);
     updateCount();
     window.scrollTo(0, 0);
   }
@@ -726,7 +718,7 @@
 
     wrap.innerHTML = `
       <div class="modal" role="dialog" aria-modal="true" aria-label="${isNew ? 'Novo produto' : 'Editar produto'}">
-        <div class="modal__head"><h3>${isNew ? 'Novo <em>produto</em>' : 'Editar <em>produto</em>'}</h3><button class="icon-btn" data-x aria-label="Fechar">✕</button></div>
+        <div class="modal__head"><button type="button" class="modal__close" data-x>← Voltar</button><h3>${isNew ? 'Novo produto' : 'Editar produto'}</h3></div>
         <div class="modal__body">
           <div>
             <div class="field"><label>Fotos</label></div>
@@ -881,7 +873,7 @@
         if (!isNew && newPrice < prevPrice && oldPrice === prevOld) {
           const de = prevOld > prevPrice ? prevOld : prevPrice;
           const ans = await ask({
-            title: 'É uma <em>promoção</em>?',
+            title: 'É uma promoção?',
             html: `<p>O preço de <b>${esc(d.name)}</b> mudou de <b>${brl(prevPrice)}</b> para <b>${brl(newPrice)}</b>.</p><div class="promo-preview"><s>${brl(de)}</s> <b>${brl(newPrice)}</b> <span>-${Math.round((1 - newPrice / de) * 100)}%</span></div><p class="hint">Na promoção, o site mostra “de ${brl(de)} por ${brl(newPrice)}”.</p>`,
             buttons: [{ label: 'Sim, é promoção', value: 'promo', cls: 'btn--primary' }, { label: 'Não, só mudar o preço', value: 'plain' }]
           });
@@ -1146,7 +1138,7 @@
     const w = document.createElement('div');
     w.className = 'modal-wrap';
     w.innerHTML = `<div class="modal ${cls}" role="dialog" aria-modal="true">
-      <div class="modal__head"><h3>${title}</h3><button class="icon-btn" data-close aria-label="Fechar">✕</button></div>
+      <div class="modal__head"><button type="button" class="modal__close" data-close>← Voltar</button><h3>${title}</h3></div>
       <div class="modal__body">${body}</div>
       ${foot ? `<div class="modal__foot">${foot}</div>` : ''}</div>`;
     document.body.appendChild(w);
@@ -1214,7 +1206,7 @@
     const low = lowStock();
     el.innerHTML = `
       <div class="panel__head">
-        <div><h2>Olá, <em>${esc(user || 'gestora')}</em></h2><p>Como está a loja.</p></div>
+        <div><h2>Resumo</h2><p>Como está a loja.</p></div>
         <select id="per" class="select-sm">${[['mes', 'Este mês'], ['passado', 'Mês passado'], ['30', 'Últimos 30 dias'], ['tudo', 'Desde o início']].map(([k, t]) => `<option value="${k}" ${k === periodo ? 'selected' : ''}>${t}</option>`).join('')}</select>
       </div>
       <div class="stats">
@@ -1299,7 +1291,7 @@
   }
   function closeSale(o) {
     const tracked = (o.itens || []).some(i => { const p = prodById(i.id) || findProd(i.nome); return p && p.trackStock; });
-    const { w, close } = modal('Venda <em>fechada</em>', `
+    const { w, close } = modal('Venda fechada', `
       <p class="hint" style="margin:0">Pedido #${esc(o.ref || o.id)} · ${brl(o.total)}</p>
       <div class="grid-a">
         <div class="field"><label>Valor recebido (R$)</label><input type="text" inputmode="decimal" id="cvVal" value="${mv(o.total)}"></div>
@@ -1324,7 +1316,7 @@
     }));
   }
   function loseSale(o) {
-    const { w, close } = modal('Não <em>fechou</em>', `
+    const { w, close } = modal('Não fechou', `
       <p class="hint" style="margin:0">Saber o motivo ajuda a melhorar preços, frete e estoque.</p>
       <div class="seg seg--wrap" id="lsMot">${MOTIVOS.map(m => `<button type="button" data-v="${m}">${m}</button>`).join('')}</div>
       <div class="field"><label>Observação (opcional)</label><input type="text" id="lsObs" value="${esc(o.obs || '')}"></div>`,
@@ -1372,7 +1364,7 @@
     return o;
   }
   function pasteOrder() {
-    const { w, close } = modal('Colar pedido do <em>WhatsApp</em>', `
+    const { w, close } = modal('Colar pedido do WhatsApp', `
       <p class="hint" style="margin:0">No WhatsApp, toque e segure a mensagem do pedido, escolha <b>Copiar</b> e cole aqui. O painel preenche itens, valores e cliente.</p>
       <textarea id="paTxt" rows="9" placeholder="Olá! Quero finalizar meu pedido #2811-1530…"></textarea>`,
       `<span></span><div style="display:flex;gap:10px"><button class="btn btn--outline" data-close>Cancelar</button><button class="btn btn--primary" id="paOk">Ler pedido</button></div>`, 'modal--sm');
@@ -1392,7 +1384,7 @@
     o.cliente = o.cliente || {};
     if (!o.itens.length) o.itens.push({ id: '', nome: '', sel: {}, qtd: 1, preco: 0 });
     const prodOpts = sel => `<option value="">Escolha a peça…</option>${D.products.map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}`;
-    const { w, close } = modal(isNew ? 'Novo <em>pedido</em>' : `Pedido <em>#${esc(o.ref || o.id)}</em>`, `
+    const { w, close } = modal(isNew ? 'Novo pedido' : `Pedido <em>#${esc(o.ref || o.id)}</em>`, `
       <div class="grid-a">
         <div class="field"><label>Cliente</label><input type="text" id="ofNome" value="${esc(o.cliente.nome || '')}" placeholder="Nome"></div>
         <div class="field"><label>Cidade / UF</label><div style="display:flex;gap:8px"><input type="text" id="ofCid" value="${esc(o.cliente.cidade || '')}" placeholder="Goiânia"><input type="text" id="ofUf" value="${esc(o.cliente.uf || '')}" maxlength="2" placeholder="GO" style="width:70px"></div></div>
@@ -1584,7 +1576,7 @@
   function connectLeads() {
     const chave = G.config.leadsChave || Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(16).padStart(2, '0')).join('');
     const code = scriptCode(chave);
-    const { w, close } = modal('Receber pedidos <em>automaticamente</em>', `
+    const { w, close } = modal('Receber pedidos automaticamente', `
       <p class="hint" style="margin:0">Leva uns 5 minutos e é gratuito. Os pedidos ficam guardados numa planilha só sua no Google.</p>
       <ol class="steps">
         <li>Abra <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> (entre com o Google da loja) e dê o nome <b>Pedidos Aconchego</b>.</li>
@@ -1686,7 +1678,7 @@
     });
   }
   function entradaForm() {
-    const { w, close } = modal('Entrada de <em>estoque</em>', `
+    const { w, close } = modal('Entrada de estoque', `
       <p class="hint" style="margin:0">Registre uma compra de peças. O estoque aumenta e o valor entra como investimento.</p>
       <div class="grid-a">
         <div class="field full"><label>Produto</label><select id="enProd"><option value="">Escolha…</option>${D.products.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>

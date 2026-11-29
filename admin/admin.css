@@ -353,3 +353,101 @@ body.admin .tabbar, body.admin .buybar { display: none !important; }
 /* modo de teste */
 .demo-bar { background: #F2E6C9; color: var(--marrom-dark); font-size: 13px; padding: 9px 16px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; text-align: center; }
 .demo-bar button { border: 1px solid var(--marrom); background: none; border-radius: 999px; padding: 5px 12px; font-size: 12px; color: var(--marrom-dark); }
+
+/* =========================================================
+   Área interna: fonte padrão, sem enfeites, fácil de ler
+   ========================================================= */
+body.admin { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 15px; line-height: 1.5; color: #3f3631; }
+body.admin input, body.admin select, body.admin textarea, body.admin button, body.admin .btn,
+body.admin h1, body.admin h2, body.admin h3, body.admin h4, body.admin .logo__name, body.admin .stat b, body.admin .big,
+body.admin .ototal b, body.admin .ocard__ref, body.admin .ocard__sum b, body.admin .srow__name, body.admin .prow__name,
+body.admin .promo-preview b, body.admin .sheet button, body.admin .signature, body.admin .banner b { font-family: inherit; letter-spacing: 0; }
+body.admin h1, body.admin h2, body.admin h3, body.admin h4 { font-weight: 600; color: #3f3631; line-height: 1.25; }
+body.admin em { font-style: normal; color: inherit; }
+body.admin .btn, body.admin label, body.admin .field label, body.admin .stat span, body.admin .stepper span, body.admin .stock-in,
+body.admin .ototal, body.admin .status, body.admin .eyebrow, body.admin .login__tag, body.admin .logo__tag,
+body.admin details.acc summary, body.admin .chips-a button, body.admin .seg button, body.admin .pill, body.admin .badge, body.admin .mini { text-transform: none; letter-spacing: 0; }
+body.admin .btn { font-size: 15px; font-weight: 600; padding: 12px 20px; border-radius: 12px; }
+body.admin .btn--primary { background: var(--verde); }
+body.admin .btn--primary:hover { background: #56645A; }
+body.admin .btn--outline { border-color: var(--verde); color: var(--verde); }
+body.admin .btn--outline:hover { background: var(--verde); color: #fff; }
+body.admin .mini { border-radius: 10px; font-size: 14px; }
+body.admin .field label { font-size: 14px; font-weight: 600; color: #3f3631; }
+body.admin .field small, body.admin .hint { font-size: 13px; }
+body.admin input[type=text], body.admin input[type=tel], body.admin input[type=number], body.admin input[type=password],
+body.admin input[type=email], body.admin input[type=url], body.admin input[type=date], body.admin input[type=month], body.admin input[type=search],
+body.admin select, body.admin textarea { border-radius: 10px; font-size: 16px; background: #fff; }
+body.admin .panel__head h2 { font-size: 24px; }
+body.admin .panel__head p { font-size: 14.5px; }
+body.admin .card-a > h3 { font-size: 18px; }
+body.admin .stat span { font-size: 13px; font-weight: 600; }
+body.admin .stat b { font-size: 24px; font-weight: 700; }
+body.admin .ocard__ref, body.admin .ocard__sum b { font-weight: 700; font-size: 17px; }
+body.admin .ototal b, body.admin .big { font-weight: 700; font-size: 22px; }
+body.admin .srow__name, body.admin .prow__name { font-size: 15.5px; font-weight: 600; }
+body.admin .stat--verde span, body.admin .stat--verde small { color: rgba(255, 255, 255, .85); }
+body.admin .stat--verde b { color: #fff; }
+body.admin .login__card .logo__name { font-size: 30px; font-weight: 700; }
+body.admin .login__card h1 { font-size: 20px; }
+body.admin .login__sky .moon { display: none; }
+
+/* topo */
+body.admin .topbar__inner { display: flex; align-items: center; gap: 12px; padding: 10px 24px; }
+.topbar__back { border: 0; background: var(--verde-soft); color: var(--verde); font-weight: 600; font-size: 14.5px; padding: 9px 14px; border-radius: 10px; cursor: pointer; }
+.topbar__back[hidden] { display: none; }
+.topbar__brand { margin-right: auto; font-weight: 700; font-size: 17px; color: var(--verde); }
+.topbar__brand small { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 4px; }
+.btn-plain { border: 0; background: none; color: #5b514c; font-size: 14.5px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.btn-plain:hover { background: var(--nude-soft); }
+
+/* menu */
+.menu-hello { margin-bottom: 18px; }
+.menu-hello h2 { font-size: 24px; }
+.menu-hello p { margin: 2px 0 0; color: var(--muted); }
+.menu-group { margin-bottom: 22px; }
+.menu-group h3 { font-size: 13px !important; font-weight: 600; color: var(--muted) !important; margin: 0 0 8px 2px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.tile { display: flex; align-items: center; gap: 14px; text-align: left; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-height: 76px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.tile:hover { border-color: var(--verde); box-shadow: 0 6px 18px -12px rgba(60, 70, 62, .5); }
+.tile:active { transform: scale(.99); }
+.tile__ico { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--verde-soft); color: var(--verde); display: grid; place-items: center; }
+.tile__ico svg { width: 23px; height: 23px; }
+.tile__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tile__txt b { font-size: 16px; color: #3f3631; }
+.tile__txt small { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.tile__count { flex: none; font-style: normal; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: #c9604f; color: #fff; font-size: 12.5px; font-weight: 700; display: grid; place-items: center; }
+.tile__count:empty, .tile__count[hidden] { display: none; }
+.tile__arrow { flex: none; font-size: 24px; color: #b9aca4; line-height: 1; }
+
+/* janelas: fundo sólido; no celular viram página inteira */
+.modal-wrap { background: rgba(40, 44, 41, .55); }
+.modal__head { justify-content: flex-start; gap: 14px; }
+.modal__head h3 { font-size: 19px; }
+.modal__close { border: 0; background: var(--verde-soft); color: var(--verde); font-weight: 600; font-size: 14.5px; padding: 8px 12px; border-radius: 10px; cursor: pointer; flex: none; }
+
+@media (max-width: 860px) {
+  body.admin .topbar__inner { padding: 8px 12px; gap: 8px; }
+  .topbar__brand small { display: none; }
+  .btn-plain { padding: 8px 6px; font-size: 14px; }
+  .panel { padding: 16px 12px 40px !important; }
+  .tiles { grid-template-columns: 1fr; gap: 8px; }
+  .tile { min-height: 70px; padding: 12px 14px; }
+  .savebar { bottom: 0 !important; margin-left: -12px !important; margin-right: -12px !important; padding: 12px !important; }
+  .modal-wrap, .modal-wrap--center, .modal-wrap:has(.modal--sm) { background: var(--bg) !important; padding: 0 !important; align-items: stretch !important; animation: none; }
+  .modal, .modal--sm { width: 100% !important; min-height: 100% !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none; display: flex; flex-direction: column; animation: none; }
+  .modal__head { position: sticky; top: 0; z-index: 3; background: #fff; padding: 10px 12px !important; border-bottom: 1px solid var(--line); }
+  .modal__head h3 { font-size: 17px; }
+  .modal__body { flex: 1; padding: 16px 14px !important; }
+  .modal__foot { position: sticky; bottom: 0; z-index: 3; background: #fff; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)) !important; border-radius: 0 !important; }
+  .modal__foot .btn { flex: 1; }
+  .modal__foot > div { display: flex; gap: 10px; width: 100%; }
+  .modal__foot > div:empty, .modal__foot > span:empty { display: none; }
+  body.admin .btn { font-size: 15px; padding: 13px 16px; }
+}
+
+/* campos de data e faixa de teste mais enxuta */
+body.admin input[type=date], body.admin input[type=month], body.admin input[type=url], body.admin input[type=search] { width: 100%; padding: 12px 14px; border: 1px solid var(--line); color: inherit; }
+body.admin .chips-a input[type=search] { width: auto; }
+body.admin .select-sm { width: auto; }
+@media (max-width: 860px) { .demo-bar { font-size: 12px; padding: 6px 10px; gap: 6px; } .demo-bar button { padding: 3px 10px; } }

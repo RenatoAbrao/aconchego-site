@@ -61,7 +61,9 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 - **Nome:** "Aconchego". Abaixo, em letras pequenas: "Pijamas & Homewear". Slogan: "O prazer de estar em casa". Assinatura: "by Débora Abrão".
 - **Paleta:** #F5EFE9, #E8DDD1, #D9B9B1, #C6AE96, #72584D, #657568. **O verde (#657568) é a cor predominante.** Azul-bebê (#C9DCEB) só como brilho do céu (luas, estrelas, itálico do título).
 - **Visual:** céu verde com toque de azul-bebê no topo, no manifesto e nos cabeçalhos de página, com luas balançando e estrelas cadentes. Sempre minimalista.
-- **Início:** as coleções aparecem logo de cara, sobrepostas ao céu do topo.
+- **Início (29/11/2026):** topo verde compacto com botão "Ver os pijamas"; barra de coleções presa no topo que muda sozinha ao rolar (com aviso "Agora você está vendo…"); vitrine por coleção, cartões separados, no máximo 4 por fileira, animados ao rolar. Links de coleção (#/colecao/slug) abrem a vitrine já na coleção.
+- **Persuasão honesta:** de/por com "Você economiza", "Últimas N peças" só com estoque real ≤ 3, selo "Mais amado" (produto em destaque), botão "Escolher tamanho", selos de confiança na página do produto. **Não usar** contador falso de visitantes nem cronômetro falso (engana a cliente e pode ferir o CDC).
+- **Área interna:** fonte padrão do sistema, sem letras estilizadas; abre numa página de menu com um botão por função; no celular os formulários viram página inteira com "← Voltar".
 - **Fontes:** Cormorant Garamond (nome e títulos), Great Vibes (só a assinatura), Jost (textos).
 - **Tom:** minimalista e romântico, com empoderamento feminino.
 - **Coleções no site:** Mãe & Filha, Românticos, Clássicos e Estampas de Bichinhos. Infantil e Pantufas estão **ocultas, não apagadas**: para voltarem, basta marcar "Mostrar no site" no painel.

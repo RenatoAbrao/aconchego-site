@@ -334,22 +334,29 @@
   });
 
   /* ================================================== componentes */
+  const stockLeft = p => (p.trackStock && p.stock ? Object.values(p.stock).reduce((t, n) => t + (Number(n) || 0), 0) : null);
   function card(p) {
     const imgs = p.images && p.images.length ? p.images.slice(0, 2) : [placeholder(p.category)];
     const off = p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+    const left = stockLeft(p);
+    const last = !p.soldOut && left != null && left > 0 && left <= 3;
     return `
-      <article class="card">
+      <article class="card ${p.soldOut ? 'card--out' : ''}">
         <a href="#/produto/${p.id}" class="card__img" aria-label="${esc(p.name)}">
           ${imgs.map(u => `<img src="${esc(u)}" alt="${esc(p.name)}" loading="lazy">`).join('')}
           <span class="card__badges">
             ${p.soldOut ? '<span class="badge badge--out">Esgotado</span>' : ''}
             ${off ? `<span class="badge badge--off">-${off}%</span>` : ''}
+            ${p.featured && !p.soldOut ? '<span class="badge badge--love">♥ Mais amado</span>' : ''}
           </span>
+          ${last ? `<span class="card__last">${left === 1 ? 'Última peça' : `Últimas ${left} peças`}</span>` : ''}
         </a>
         <div class="card__body">
           <div class="card__cat">${esc(catName(p.category))}</div>
           <a href="#/produto/${p.id}" class="card__name">${esc(p.name)}</a>
           ${priceHtml(p)}
+          ${off ? `<div class="save">Você economiza ${brl(p.oldPrice - p.price)}</div>` : ''}
+          <a href="#/produto/${p.id}" class="card__cta">${p.soldOut ? 'Avise-me quando voltar' : 'Escolher tamanho'}</a>
         </div>
       </article>`;
   }
@@ -360,48 +367,89 @@
   const signature = () => S().signature ? `<span class="signature"><small>by</small>${esc(S().signature)}</span>` : '';
 
   /* ================================================== páginas */
+  let catLock = 0; // evita o aviso de coleção enquanto a página rola sozinha
   function viewHome() {
     const s = S();
     const feat = store.products.filter(p => p.featured).slice(0, 4);
     const mf = store.categories.find(c => c.slug === 'mae-e-filha');
     const aboutImg = s.heroImage || (feat[1] && feat[1].images && feat[1].images[0]) || (mf && catImg(mf)) || heroPlaceholder();
+    const rank = p => (p.soldOut ? 2 : 0) - (p.featured ? 1 : 0);
+    const cats = store.categories
+      .map(c => ({ c, list: store.products.filter(p => p.category === c.slug).sort((a, b) => rank(a) - rank(b)) }))
+      .filter(x => x.list.length);
+    let onScroll = null, focusIo = null;
+    function mount() {
+      const bar = $('#catbar'), notice = $('#catNotice');
+      if (!bar) return;
+      const inner = bar.firstElementChild;
+      let current = '', first = true, timer;
+      const setActive = slug => {
+        if (slug === current) return;
+        const announce = !first && slug && Date.now() > catLock;
+        current = slug; first = false;
+        $$('.catbar__chip', bar).forEach(a => a.classList.toggle('active', a.dataset.cat === slug));
+        const chip = slug && $(`.catbar__chip[data-cat="${slug}"]`, bar);
+        if (chip) inner.scrollTo({ left: chip.offsetLeft - inner.clientWidth / 2 + chip.offsetWidth / 2, behavior: 'smooth' });
+        if (announce) {
+          notice.innerHTML = `Agora você está vendo <b>${esc(catName(slug))}</b>`;
+          notice.classList.remove('show'); void notice.offsetWidth; notice.classList.add('show');
+          clearTimeout(timer); timer = setTimeout(() => notice.classList.remove('show'), 2200);
+        }
+      };
+      let ticking = false;
+      onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          document.documentElement.style.setProperty('--hdr', $('#header').offsetHeight + 'px');
+          const line = bar.getBoundingClientRect().bottom + 60;
+          let slug = '';
+          $$('.feed__sec').forEach(sec => { if (sec.getBoundingClientRect().top <= line) slug = sec.dataset.cat; });
+          setActive(slug);
+        });
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      onScroll();
+      // no celular, o produto no meio da tela ganha destaque
+      if (!calm && 'IntersectionObserver' in window && window.matchMedia('(hover: none)').matches) {
+        focusIo = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-focus', e.isIntersecting)), { rootMargin: '-40% 0px -40% 0px' });
+        $$('.feed .card').forEach(c => focusIo.observe(c));
+      }
+    }
+    function unmount() {
+      if (onScroll) { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); }
+      if (focusIo) focusIo.disconnect();
+    }
     return {
       title: s.tagline,
+      mount, unmount,
       html: `
-      <section class="hero hero--sky">
-        ${sky(3, 4)}
+      <section class="hero hero--sky hero--compact">
+        ${sky(2, 3)}
         <div class="wrap hero__inner">
           <span class="eyebrow">${esc(s.heroEyebrow)}</span>
           <h1>${richTitle(s.heroTitle)}</h1>
           <p class="lead">${esc(s.heroText)}</p>
-          <a href="#/colecoes" class="hero__hint">Escolha sua coleção <span>↓</span></a>
+          <a href="#/colecoes" class="btn hero__cta">Ver os pijamas <span aria-hidden="true">↓</span></a>
         </div>
       </section>
 
-      <section class="section cats-section" id="colecoes" style="scroll-margin-top:120px">
-        <div class="wrap">
-          <div class="cats">
-            ${store.categories.map(c => `
-              <a href="#/colecao/${c.slug}" class="cat-card">
-                <div class="cat-card__img"><img src="${esc(catImg(c))}" alt="${esc(c.name)}" loading="lazy"></div>
-                <h3>${esc(c.name)}</h3>
-                <p>${esc(c.description)}</p>
-                <span class="link-arrow">Ver coleção</span>
-              </a>`).join('')}
-          </div>
-          <div class="swipe-hint" aria-hidden="true">Deslize para ver <span>→</span></div>
-        </div>
-      </section>
+      <nav class="catbar" id="catbar" aria-label="Coleções">
+        <div class="catbar__inner">${cats.map(({ c }) => `<a href="#/colecao/${c.slug}" class="catbar__chip" data-cat="${c.slug}">${esc(c.name)}</a>`).join('')}</div>
+        <div class="cat-notice" id="catNotice" aria-live="polite"></div>
+      </nav>
 
-      ${feat.length ? `
-      <section class="section" style="padding-top:12px">
-        <div class="wrap">
-          <div class="section-head"><span class="eyebrow">Mais amados</span><h2>Os <em>queridinhos</em> da casa</h2></div>
-          ${gridHtml(feat)}
-        </div>
-      </section>` : ''}
-
-      ${marquee([...store.categories.map(c => esc(c.name)), `<em>${esc(s.tagline)}</em>`], 'ribbon')}
+      <div class="feed" id="colecoes">
+        ${cats.length ? cats.map(({ c, list }) => `
+          <section class="feed__sec" id="cat-${c.slug}" data-cat="${c.slug}">
+            <div class="wrap">
+              <div class="feed__head"><h2>${esc(c.name)}</h2>${c.description ? `<p>${esc(c.description)}</p>` : ''}<span class="feed__count">${list.length} ${list.length === 1 ? 'peça' : 'peças'}</span></div>
+              <div class="grid grid--feed">${list.map(card).join('')}</div>
+            </div>
+          </section>`).join('') : `<section class="section"><div class="wrap">${gridHtml([])}</div></section>`}
+      </div>
 
       ${s.manifesto ? `
       <section class="manifesto">
@@ -498,6 +546,8 @@
           <div class="crumbs"><a href="#/">Início</a> / <a href="#/colecao/${p.category}">${esc(catName(p.category))}</a></div>
           <h1>${esc(p.name)}</h1>
           ${priceHtml(p)}
+          ${p.oldPrice > p.price ? `<p class="save save--lg">Você economiza ${brl(p.oldPrice - p.price)} (${Math.round((1 - p.price / p.oldPrice) * 100)}% OFF)</p>` : ''}
+          <p class="scarce" id="scarce" hidden></p>
             ${p.description ? `<p class="pdp__desc">${esc(p.description)}</p>` : ''}
           ${opts.map((o, i) => `
             <div class="opt" data-opt="${i}">
@@ -510,6 +560,11 @@
             <button class="btn btn--primary" id="addBtn">${ICON.bag} Adicionar à sacola</button>`}
             <a class="btn btn--wa" id="waBtn" target="_blank" rel="noopener" href="#">${ICON.wa} Comprar pelo WhatsApp</a>
           </div>
+          <ul class="trust">
+            <li>${ICON.truck}<span>Enviamos para todo o Brasil</span></li>
+            <li>${ICON.wa}<span>Atendimento de pessoa para pessoa no WhatsApp</span></li>
+            <li>${ICON.check}<span>Sem cadastro: só CEP e endereço</span></li>
+          </ul>
           <div class="box">
             <h4>${ICON.truck} Calcular frete</h4>
             <form class="inline-form" id="shipForm"><input type="text" id="shipCep" inputmode="numeric" placeholder="Digite seu CEP" maxlength="9" value="${esc(cepMask(savedCep))}" aria-label="CEP"><button class="btn btn--outline" type="submit">Calcular</button></form>
@@ -525,6 +580,21 @@
 
     function mount() {
       const root = $('#app');
+      // escassez real: só aparece quando o estoque cadastrado está mesmo no fim
+      const scarce = $('#scarce');
+      const updateScarce = () => {
+        if (!scarce || !p.trackStock || p.soldOut) return;
+        const o = opts[0];
+        const k = o ? sel[o.name] : '_';
+        const n = k ? stockOf(k) : 0;
+        const tot = Object.values(p.stock || {}).reduce((t, x) => t + (Number(x) || 0), 0);
+        let msg = '';
+        if (k && n > 0 && n <= 3) msg = n === 1 ? 'Só resta 1 peça' + (k === '_' ? '' : ' no tamanho ' + k) : 'Restam só ' + n + ' peças' + (k === '_' ? '' : ' no tamanho ' + k);
+        else if (!k && tot > 0 && tot <= 3) msg = 'Últimas peças desta estampa';
+        scarce.textContent = msg;
+        scarce.hidden = !msg;
+      };
+      updateScarce();
       let ref = shortRef();
       const updateWa = () => {
         const s = selText(sel);
@@ -578,6 +648,7 @@
           $$('[data-v]', box).forEach(b => b.classList.toggle('active', b === v));
           $('[data-optsel]', box).textContent = v.dataset.v;
           box.classList.remove('error');
+          updateScarce();
           updateWa();
           return;
         }
@@ -873,8 +944,10 @@
     else if (location.hash === h) render();
     else location.hash = h;
   }
+  let unmount = null;
   function render() {
     const path = currentPath();
+    if (unmount) { unmount(); unmount = null; }
     onCartChange = null;
     closePanels();
     $('#buybar').hidden = true;
@@ -882,7 +955,7 @@
     let m, v;
     if (path === '/' || path === '/colecoes') v = viewHome();
     else if (path === '/lancamentos') { navigate('/', true); return; }
-    else if ((m = path.match(/^\/colecao\/([\w-]+)$/))) v = viewCategory(m[1]);
+    else if ((m = path.match(/^\/colecao\/([\w-]+)$/))) v = store.categories.some(c => c.slug === m[1]) ? viewHome() : viewNotFound();
     else if ((m = path.match(/^\/produto\/([\w-]+)$/))) v = viewProduct(m[1]);
     else if (path === '/checkout') v = viewCheckout();
     else if ((m = path.match(/^\/pedido\/([\w-]+)$/))) v = viewSuccess(m[1]);
@@ -895,22 +968,48 @@
     fresh.innerHTML = v.html;
     fresh.classList.add('page-in');
     if (v.mount) v.mount();
+    unmount = v.unmount || null;
     reveal(fresh);
     document.title = `${v.title} | ${S().storeName}`;
+    markNav(path);
+    catLock = Date.now() + 1500;
+    scrollForPath(path, false);
+    track('page_view', { page_path: '/' + path.replace(/^\//, '') });
+  }
+  function markNav(path) {
     $$('#nav a, #mobileMenu nav a').forEach(a => {
       const h = a.getAttribute('href').replace(/^#/, '');
       a.classList.toggle('active', h === '/' ? path === '/' : path.startsWith(h));
     });
     const tab = path === '/' ? 'home' : (path === '/colecoes' || path.startsWith('/colecao/')) ? 'colecoes' : '';
     $$('#tabbar [data-tab]').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
-    scrollForPath(path, false);
-    track('page_view', { page_path: '/' + path.replace(/^\//, '') });
   }
   function scrollForPath(path, smooth) {
-    const target = path === '/colecoes' && document.getElementById('colecoes');
-    if (target) setTimeout(() => target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' }), 0);
-    else window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+    const cm = path.match(/^\/colecao\/([\w-]+)$/);
+    const target = cm ? document.getElementById('cat-' + cm[1]) : (path === '/colecoes' && document.getElementById('colecoes'));
+    if (!target) return window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' });
+    setTimeout(() => {
+      const bar = document.getElementById('catbar');
+      const hdr = $('#header');
+      const off = (hdr ? hdr.offsetHeight : 0) - (hdr && !hdr.classList.contains('scrolled') ? 20 : 0) + (bar ? bar.offsetHeight : 0) + 8;
+      window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - off), behavior: smooth ? 'smooth' : 'auto' });
+    }, 0);
   }
+  // coleções no início: rola até a coleção sem recarregar a página
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#/colecao/"], a[href="#/colecoes"]');
+    if (!a) return;
+    const h = a.getAttribute('href');
+    const slug = h.split('/')[2];
+    if (!document.getElementById(slug ? 'cat-' + slug : 'colecoes')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closePanels();
+    history.replaceState(null, '', h);
+    catLock = Date.now() + 1200;
+    markNav(currentPath());
+    scrollForPath(currentPath(), true);
+  }, true);
   // clicar no link da página em que já está: fecha menus e rola
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#/"]');
@@ -927,7 +1026,7 @@
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.12 }) : null;
   if (io) document.documentElement.classList.add('js-anim');
-  const REVEAL = '.section-head, .cat-card, .card, .perk, .about > *, .insta, .manifesto blockquote, .manifesto .signature, .contact-card, .empty, .page-head .wrap > *';
+  const REVEAL = '.section-head, .feed__head, .cat-card, .card, .perk, .about > *, .insta, .manifesto blockquote, .manifesto .signature, .contact-card, .empty, .page-head .wrap > *';
   function reveal(root) {
     if (!io) return;
     $$(REVEAL, root).forEach(el => {
