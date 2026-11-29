@@ -463,6 +463,7 @@
           <button type="button" class="topbar__back" data-menu ${tab === 'menu' ? 'hidden' : ''}>← Menu</button>
           <span class="topbar__brand">${esc(D.settings.storeName)} <small>área interna</small></span>
           <div class="topbar__actions">
+            <button type="button" class="btn-plain theme-btn" data-theme-toggle aria-label="Modo escuro"></button>
             <a class="btn-plain" href="../" target="_blank" rel="noopener">Ver loja</a>
             <button type="button" class="btn-plain" data-logout>Sair</button>
           </div>
@@ -474,6 +475,7 @@
     const rd = $('[data-demo-reset]'); if (rd) rd.addEventListener('click', resetDemo);
     $('[data-menu]').addEventListener('click', () => go('menu'));
     renderTab();
+    if (window.temaAtualizar) window.temaAtualizar();
   }
   function askLogout() { if (!dirty || confirm('Você tem alterações não salvas. Sair mesmo assim?')) logout(); }
   function go(k) {
@@ -631,7 +633,7 @@
           <div>
             <div class="prow__name">${esc(p.name)}</div>
             <div class="prow__meta">
-              <span>${esc(catName(p.category))}</span><span>·</span><b style="color:var(--marrom)">${brl(p.price)}</b>
+              <span>${esc(catName(p.category))}</span><span>·</span><b style="color:var(--ink2)">${brl(p.price)}</b>
               ${p.oldPrice > p.price ? `<s>${brl(p.oldPrice)}</s><span class="badge badge--promo">Promoção</span>` : ''}
               ${p.trackStock ? `<span class="badge ${stockTotal(p) ? '' : 'badge--out'}">Estoque: ${stockTotal(p)}</span>` : ''}
               ${catHidden(p.category) ? '<span class="badge">Coleção fora do site</span>' : ''}

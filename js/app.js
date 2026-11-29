@@ -225,8 +225,10 @@
       <nav>${links.map(([h, t, c]) => `<a href="${h}" class="${c || ''}">${esc(t)}</a>`).join('')}</nav>
       <div class="mm-foot">
         <a class="btn btn--wa" href="${waUrl(s.whatsappMessage)}" target="_blank" rel="noopener">${ICON.wa} WhatsApp</a>
+        <button type="button" class="btn btn--outline mm-theme" data-theme-toggle data-theme-label></button>
         ${s.instagram ? `<a class="btn btn--outline" href="${igUrl()}" target="_blank" rel="noopener">${ICON.ig} @${esc(s.instagram)}</a>` : ''}
       </div>`;
+    if (window.temaAtualizar) window.temaAtualizar();
     const wa = $('#waFloat');
     wa.href = waUrl(s.whatsappMessage);
     wa.innerHTML = `${ICON.wa}<span>Comprar no WhatsApp</span>`;

@@ -55,7 +55,8 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 2. O site precisa continuar estático, sem recursos que dependam de servidor.
 3. Nunca coloque segredos no repositório, porque ele é público.
 4. Depois de `git push`, o GitHub Pages publica em cerca de 1 minuto.
-5. Ao mudar CSS ou JS, troque o número `?v=` nos links de `index.html` e `admin/index.html` (ex.: `?v=20261129b` → `?v=20261130a`). Sem isso, o navegador de quem já visitou pode mostrar a versão antiga por um tempo.
+5. Ao mudar CSS ou JS, troque o número `?v=` nos links de `index.html` e `admin/index.html` (ex.: `?v=20261129d` → `?v=20261130a`). Sem isso, o navegador de quem já visitou pode mostrar a versão antiga por um tempo.
+6. **Modo escuro:** `js/tema.js` (carregado no `<head>` da loja e da área interna) põe `data-theme="dark"` no `<html>`. Sem escolha salva segue o celular; o botão de lua/sol guarda a escolha em `localStorage.tema`. As cores de texto usam `--ink`, `--ink2`, `--vink`, `--on` e `--on2`; a paleta escura fica no fim de `css/style.css` e `admin/admin.css`. Ao criar estilo novo, use essas variáveis em vez de cor fixa.
 
 ## Marca
 
