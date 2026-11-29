@@ -332,7 +332,7 @@
     if (!mode) {
       root.innerHTML = '<div class="loading"><span class="spinner"></span></div>';
       await loadAccess();
-      mode = 'login';
+      mode = location.hash === '#primeiro-acesso' ? 'setup' : 'login';
     }
     const isSetup = mode === 'setup';
     root.innerHTML = `
@@ -356,12 +356,13 @@
           ${isSetup ? keyHelp() : ''}
           <p class="hint" style="margin-top:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
             <a href="../" style="text-decoration:underline">← Voltar para a loja</a>
-            ${isSetup ? (ACC.users.length ? '<a href="#" id="toLogin" style="text-decoration:underline">Já tenho usuário</a>' : '') : '<a href="#" id="toSetup" style="text-decoration:underline">Primeiro acesso</a>'}
+            ${isSetup ? '<a href="#" id="toLogin" style="text-decoration:underline">Voltar para a entrada</a>' : ''}
           </p>
         </div>
       </div>`;
     const sw = (id, m) => { const a = $(id); if (a) a.addEventListener('click', e => { e.preventDefault(); renderLogin('', m); }); };
-    sw('#toSetup', 'setup'); sw('#toLogin', 'login');
+    sw('#toLogin', 'login');
+    if (!isSetup && location.hash === '#primeiro-acesso') history.replaceState(null, '', location.pathname);
     $(isSetup ? '#lu' : ($('#lu').value ? '#lp' : '#lu')).focus();
     $('#loginForm').addEventListener('submit', async e => {
       e.preventDefault();
@@ -393,6 +394,7 @@
           user = (findUser(u) || { user: u }).user;
           localStorage.setItem('lastUser', user);
           remember(keep);
+          if (location.hash) history.replaceState(null, '', location.pathname);
           renderApp();
           if (isSetup) toast('Acesso criado ✦ Agora é só entrar com usuário e senha em qualquer aparelho.');
           importLeads(true);
@@ -1855,7 +1857,7 @@
         </div>
       </div>
       <div class="card-a" style="max-width:720px"><h3>Chave do GitHub</h3>
-        <p class="hint">É ela que deixa o painel salvar as alterações. Fica guardada trancada com a senha de cada usuário. Se ela vencer, crie outra no GitHub e use “Primeiro acesso” na tela de entrada.</p>
+        <p class="hint">É ela que deixa o painel salvar as alterações. Fica guardada trancada com a senha de cada usuário. Se ela vencer, crie outra no GitHub e abra o endereço da área interna com <b>#primeiro-acesso</b> no final.</p>
         <p class="hint">Loja: <b>${GH.owner}/${GH.repo}</b> · Gestão (privada): <b>${GH.owner}/${GG.repo}</b> ${G ? '✓' : '<span class="neg">sem acesso</span>'}</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn--outline" href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">Minhas chaves no GitHub</a><button class="btn btn--primary" data-logout>Sair deste aparelho</button></div>
       </div>`;

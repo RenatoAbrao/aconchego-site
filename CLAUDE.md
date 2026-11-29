@@ -20,11 +20,11 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 ## Acesso à área interna (login)
 
 - Entra-se com **usuário e senha** pela engrenagem ⚙ do topo do site (ou em /admin/).
-- **Primeiro acesso** (uma vez só): na tela de entrada, escolher usuário e senha (mínimo de 10 caracteres) e colar uma **chave do GitHub** (fine-grained token) com acesso a **aconchego-site** e **aconchego-gestao**, com **Contents: Read and write**. O passo a passo está na própria tela.
+- **Primeiro acesso** (uma vez só): a tela de entrada mostra só usuário e senha (a pedido, 28/11/2026). Para criar o acesso de verdade, abrir **https://renatoabrao.github.io/aconchego-site/admin/#primeiro-acesso** (endereço escondido), escolher usuário e senha (mínimo de 10 caracteres) e colar uma **chave do GitHub** (fine-grained token) com acesso a **aconchego-site** e **aconchego-gestao**, com **Contents: Read and write**. O passo a passo está na própria tela.
 - A chave fica guardada em `dados/acesso.json` **criptografada com a senha** (PBKDF2 + AES-GCM, no navegador). Sem a senha, o arquivo não serve para nada. As senhas **não** ficam anotadas em lugar nenhum.
-- **Esqueceu a senha?** Crie uma chave nova no GitHub e use "Primeiro acesso" com o mesmo usuário: a senha é trocada.
+- **Esqueceu a senha?** Crie uma chave nova no GitHub e use o endereço `admin/#primeiro-acesso` com o mesmo usuário: a senha é trocada.
 - Outros usuários e troca de senha: aba **Acesso** do painel.
-- **Modo de teste:** usuário `debora`, senha `123!`. Abre o painel com dados de exemplo guardados só no navegador (localStorage `demoFiles`). **Nunca grava no GitHub**, por isso a senha fraca não é risco. Pedido do usuário em 28/11/2026. O acesso de verdade continua pelo "Primeiro acesso" com senha forte (não usar 123! no acesso real: a chave ficaria fácil de descobrir).
+- **Modo de teste:** usuário `debora`, senha `123!`. Abre o painel com dados de exemplo guardados só no navegador (localStorage `demoFiles`). **Nunca grava no GitHub**, por isso a senha fraca não é risco. Pedido do usuário em 28/11/2026. O acesso de verdade é criado em `admin/#primeiro-acesso` com senha forte (não usar 123! no acesso real: a chave ficaria fácil de descobrir).
 - A senha `pijamas123` era da versão antiga, com servidor. **Não existe mais.**
 
 ## Área interna (o que tem)

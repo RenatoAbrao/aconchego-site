@@ -18,9 +18,11 @@ Todos os links, como o site funciona e as pendências estão anotados no arquivo
 3. **Repository access:** *Only select repositories* › marque **aconchego-site** e **aconchego-gestao**.
 4. **Permissions › Repository permissions › Contents:** **Read and write**.
 5. **Generate token**, copie a chave.
-6. Na engrenagem do site, escolha um **usuário** e uma **senha** (mínimo de 10 caracteres) e cole a chave.
+6. Abra https://renatoabrao.github.io/aconchego-site/admin/#primeiro-acesso, escolha um **usuário** e uma **senha** (mínimo de 10 caracteres) e cole a chave.
 
-Depois disso, em qualquer celular ou computador, basta **usuário e senha**. Esqueceu a senha? Crie uma chave nova e faça o "Primeiro acesso" de novo.
+Depois disso, em qualquer celular ou computador, basta **usuário e senha**. Esqueceu a senha? Crie uma chave nova e repita o passo 6 com o mesmo usuário.
+
+**Modo de teste:** usuário `debora`, senha `123!` (dados de exemplo, não muda o site).
 
 | Aba | O que faz |
 |---|---|
