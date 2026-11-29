@@ -349,3 +349,7 @@ body.admin .tabbar, body.admin .buybar { display: none !important; }
   .ocard__actions .btn { padding: 11px 8px; font-size: 12px; letter-spacing: .04em; }
   #cvPag button { flex: 1 1 auto !important; }
 }
+
+/* modo de teste */
+.demo-bar { background: #F2E6C9; color: var(--marrom-dark); font-size: 13px; padding: 9px 16px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; text-align: center; }
+.demo-bar button { border: 1px solid var(--marrom); background: none; border-radius: 999px; padding: 5px 12px; font-size: 12px; color: var(--marrom-dark); }

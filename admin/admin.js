@@ -33,6 +33,10 @@
 
   const store = () => (localStorage.getItem('ghToken') ? localStorage : sessionStorage);
   let token = localStorage.getItem('ghToken') || sessionStorage.getItem('ghToken') || '';
+  // Modo de teste: debora / 123! abre o painel com dados de exemplo guardados só neste navegador.
+  // Não usa chave do GitHub e nunca grava no site de verdade.
+  const DEMO_USER = 'debora', DEMO_PASS = '123!';
+  let DEMO = token === 'DEMO';
   let user = localStorage.getItem('adminUser') || sessionStorage.getItem('adminUser') || '';
   let D = null, sha = null;            // loja (público)
   let G = null, shaG = null, gErr = ''; // gestão (privado)
@@ -52,6 +56,7 @@
   const b64decode = b64 => new TextDecoder().decode(Uint8Array.from(atob(String(b64).replace(/\s/g, '')), c => c.charCodeAt(0)));
 
   async function gh(method, path, body, repo = GH.repo) {
+    if (DEMO) return demoGh(method, path, body, repo);
     let r;
     try {
       r = await fetch(`${API}/repos/${GH.owner}/${repo}${path ? '/' + path : ''}`, {
@@ -105,8 +110,66 @@
     try { await (kind === 'G' ? saveG(message) : save(message)); }
     catch (e) { if (kind === 'G') G = before; else D = before; throw e; }
   }
-  const savedToast = () => toast('Salvo ✦ O site atualiza em cerca de 1 minuto.');
-  const savedToastG = () => toast('Salvo ✦');
+  const savedToast = () => toast(DEMO ? 'Salvo no modo de teste ✦ (o site de verdade não muda)' : 'Salvo ✦ O site atualiza em cerca de 1 minuto.');
+  const savedToastG = () => toast(DEMO ? 'Salvo no modo de teste ✦' : 'Salvo ✦');
+
+  /* ---------------------------------------------------------- modo de teste */
+  const DEMO_KEY = 'demoFiles';
+  const demoFiles = () => { try { return JSON.parse(localStorage.getItem(DEMO_KEY) || '{}'); } catch (e) { return {}; } };
+  async function demoGh(method, path, body, repo) {
+    if (!path) return { name: repo };
+    const key = repo + '/' + path.split('?')[0].replace(/^contents\//, '');
+    const files = demoFiles();
+    if (method === 'GET') {
+      if (!(key in files)) { const e = new Error('Arquivo não encontrado.'); e.status = 404; throw e; }
+      return { content: b64encode(files[key]), sha: 'teste' };
+    }
+    if (key.startsWith(GH.repo + '/fotos/')) return { content: { sha: 'teste' } }; // fotos: só a prévia desta sessão
+    files[key] = b64decode(body.content);
+    try { localStorage.setItem(DEMO_KEY, JSON.stringify(files)); } catch (e) { throw new Error('O navegador ficou sem espaço para o modo de teste. Use “Recomeçar teste”.'); }
+    return { content: { sha: 'teste' } };
+  }
+  async function startDemo() {
+    const files = demoFiles();
+    const siteKey = GH.repo + '/' + GH.file, gKey = GG.repo + '/' + GG.file;
+    if (!files[siteKey]) {
+      const r = await fetch('../' + GH.file + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('Não consegui carregar a loja para o teste.');
+      const loja = await r.json();
+      const ps = loja.products || [];
+      const p0 = ps[0], p1 = ps[1] || ps[0], p2 = ps[2] || ps[0];
+      if (p0) { p0.trackStock = true; p0.stock = {}; ((p0.options || [])[0] || { values: ['_'] }).values.forEach((v, i) => { p0.stock[v] = [3, 4, 2, 0][i] || 0; }); }
+      files[siteKey] = JSON.stringify(loja, null, 2);
+      const now = Date.now(), iso = h => new Date(now - h * 36e5).toISOString(), dia = d => new Date(now - d * 864e5).toISOString().slice(0, 10);
+      const item = (p, size, qtd) => ({ id: p.id, nome: p.name, sel: (p.options || []).length ? { [(p.options[0]).name]: size } : {}, qtd, preco: p.price });
+      const g = { v: 1, pedidos: [], despesas: [], entradas: [], custos: {}, config: {} };
+      if (p0) {
+        g.pedidos = [
+          { id: 'teste1', ref: 'W7K2Q', data: iso(2), origem: 'produto', itens: [item(p0, 'M', 1)], subtotal: p0.price, desconto: 0, frete: 0, total: p0.price, cliente: {}, status: 'aguardando' },
+          { id: 'teste2', ref: '2711-1530', data: iso(26), origem: 'checkout', itens: [item(p1, 'G', 2)], subtotal: round2(p1.price * 2), desconto: 0, frete: 27.9, freteNome: 'PAC · Correios', total: round2(p1.price * 2 + 27.9), cliente: { nome: 'Mariana Costa', cidade: 'São Paulo', uf: 'SP' }, status: 'aguardando' },
+          { id: 'teste3', ref: '2511-1012', data: iso(70), origem: 'checkout', itens: [item(p2, 'P', 1)], subtotal: p2.price, desconto: 0, frete: 19.9, freteNome: 'PAC · Correios', total: round2(p2.price + 19.9), cliente: { nome: 'Júlia Santos', cidade: 'Goiânia', uf: 'GO' }, status: 'fechada', fechadaEm: dia(2), valorRecebido: round2(p2.price + 19.9), pagamento: 'Pix', baixa: false },
+          { id: 'teste5', ref: '2611-2040', data: iso(50), origem: 'checkout', itens: [item(p0, 'P', 2)], subtotal: round2(p0.price * 2), desconto: 0, frete: 0, freteNome: 'Retirada via Uber', total: round2(p0.price * 2), cliente: { nome: 'Carla Mendes', cidade: 'Goiânia', uf: 'GO' }, status: 'fechada', fechadaEm: dia(1), valorRecebido: round2(p0.price * 2), pagamento: 'Cartão de crédito', baixa: false },
+          { id: 'teste4', ref: 'WQ81D', data: iso(96), origem: 'produto', itens: [item(p1, 'M', 1)], subtotal: p1.price, desconto: 0, frete: 0, total: p1.price, cliente: {}, status: 'perdida', motivo: 'Frete', fechadaEm: dia(3) }
+        ];
+        g.despesas = [
+          { id: 'tdesp1', data: dia(1), descricao: 'Caixas e papel de seda (exemplo)', categoria: 'Embalagens', valor: 38.4 },
+          { id: 'tdesp2', data: dia(4), descricao: 'Anúncio no Google (exemplo)', categoria: 'Anúncios', valor: 60 }
+        ];
+        const keys = Object.keys(p0.stock);
+        const its = {}; keys.forEach(k => { if (p0.stock[k]) its[k] = p0.stock[k]; });
+        const n = Object.values(its).reduce((t, q) => t + q, 0);
+        g.entradas = [{ id: 'tent1', data: dia(5), produtoId: p0.id, produtoNome: p0.name, itens: its, qtd: n, custoUnit: 58, total: round2(58 * n), fornecedor: 'Malharia (exemplo)' }];
+        g.custos = { [p0.id]: 58, [p1.id]: 72, [p2.id]: 64 };
+      }
+      files[gKey] = JSON.stringify(g, null, 2);
+      localStorage.setItem(DEMO_KEY, JSON.stringify(files));
+    }
+  }
+  function resetDemo() {
+    if (!confirm('Apagar tudo o que foi feito no modo de teste e começar de novo com os dados de exemplo?')) return;
+    localStorage.removeItem(DEMO_KEY);
+    location.reload();
+  }
 
   /* ---------------------------------------------------------- avisos */
   let toastTimer;
@@ -220,6 +283,7 @@
     ACC.users = ACC.users || [];
   }
   async function saveAccess(message) {
+    if (DEMO) throw new Error('No modo de teste não dá para mudar usuários e senhas.');
     return enqueue(async () => {
       let cur = null;
       try { cur = await gh('GET', `contents/${GH.access}?ref=${GH.branch}&t=${Date.now()}`); } catch (e) { if (e.status !== 404) throw e; }
@@ -238,7 +302,7 @@
 
   /* ---------------------------------------------------------- entrada */
   function logout() {
-    token = ''; user = '';
+    token = ''; user = ''; DEMO = false;
     ['ghToken', 'adminUser'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
     D = G = null;
     renderLogin();
@@ -268,7 +332,7 @@
     if (!mode) {
       root.innerHTML = '<div class="loading"><span class="spinner"></span></div>';
       await loadAccess();
-      mode = ACC.users.length ? 'login' : 'setup';
+      mode = 'login';
     }
     const isSetup = mode === 'setup';
     root.innerHTML = `
@@ -317,8 +381,13 @@
             await saveAccess('Acesso ao painel: ' + u);
           } else {
             const entry = findUser(u);
-            if (!entry) throw new Error('Usuário ou senha incorretos.');
-            try { token = await unlockToken(entry, pw); } catch (err) { throw new Error('Usuário ou senha incorretos.'); }
+            let real = false;
+            if (entry) { try { token = await unlockToken(entry, pw); real = true; } catch (err) { /* talvez seja o teste */ } }
+            if (!real) {
+              if (u.toLowerCase() !== DEMO_USER || pw !== DEMO_PASS) throw new Error('Usuário ou senha incorretos.');
+              DEMO = true; token = 'DEMO';
+              await startDemo();
+            }
             await load(false);
           }
           user = (findUser(u) || { user: u }).user;
@@ -390,12 +459,14 @@
         </div>
         <nav class="tabs">${TABS.map(([k, t]) => `<button data-tab="${k}" class="${k === tab ? 'active' : ''}">${t}${k === 'pedidos' ? '<span class="count" data-count></span>' : ''}</button>`).join('')}</nav>
       </header>
+      ${DEMO ? '<div class="demo-bar"><span><b>Modo de teste</b> · dados de exemplo, guardados só neste navegador. Nada aqui muda o site de verdade.</span><button type="button" data-demo-reset>Recomeçar teste</button></div>' : ''}
       <main class="panel" id="panel"></main>
       <nav class="bnav" aria-label="Menu do painel">
         ${MAIN.map(k => `<button data-tab="${k}" class="${k === tab ? 'active' : ''}"><span class="bnav__ico">${icon(k)}${k === 'pedidos' ? '<i data-count></i>' : ''}</span>${TABS.find(t => t[0] === k)[1]}</button>`).join('')}
         <button data-more class="${MAIN.includes(tab) ? '' : 'active'}"><span class="bnav__ico">${icon('mais')}</span>Mais</button>
       </nav>`;
     $$('[data-logout]').forEach(b => b.addEventListener('click', askLogout));
+    const rd = $('[data-demo-reset]'); if (rd) rd.addEventListener('click', resetDemo);
     $$('.tabs, .bnav', root).forEach(nav => nav.addEventListener('click', e => {
       const b = e.target.closest('[data-tab]');
       if (b) go(b.dataset.tab);

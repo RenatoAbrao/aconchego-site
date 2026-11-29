@@ -24,6 +24,7 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 - A chave fica guardada em `dados/acesso.json` **criptografada com a senha** (PBKDF2 + AES-GCM, no navegador). Sem a senha, o arquivo não serve para nada. As senhas **não** ficam anotadas em lugar nenhum.
 - **Esqueceu a senha?** Crie uma chave nova no GitHub e use "Primeiro acesso" com o mesmo usuário: a senha é trocada.
 - Outros usuários e troca de senha: aba **Acesso** do painel.
+- **Modo de teste:** usuário `debora`, senha `123!`. Abre o painel com dados de exemplo guardados só no navegador (localStorage `demoFiles`). **Nunca grava no GitHub**, por isso a senha fraca não é risco. Pedido do usuário em 28/11/2026. O acesso de verdade continua pelo "Primeiro acesso" com senha forte (não usar 123! no acesso real: a chave ficaria fácil de descobrir).
 - A senha `pijamas123` era da versão antiga, com servidor. **Não existe mais.**
 
 ## Área interna (o que tem)
