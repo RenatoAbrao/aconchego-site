@@ -524,6 +524,7 @@
     const id = 's_' + path.replace(/\./g, '_');
     let input;
     if (o.type === 'textarea') input = `<textarea id="${id}" data-s="${path}" rows="${o.rows || 3}" placeholder="${esc(o.placeholder || '')}">${esc(v)}</textarea>`;
+    else if (o.type === 'faq') input = `<textarea id="${id}" data-s="${path}" data-kind="faq" rows="${o.rows || 14}" placeholder="Pergunta?&#10;Resposta&#10;&#10;Outra pergunta?&#10;Resposta">${esc((v || []).map(f => f.q + '\n' + f.a).join('\n\n'))}</textarea>`;
     else if (o.type === 'lines') input = `<textarea id="${id}" data-s="${path}" data-kind="lines" rows="${o.rows || 6}">${esc((v || []).join('\n'))}</textarea>`;
     else if (o.type === 'checkbox') return `<label class="check ${o.full ? 'full' : ''}"><input type="checkbox" data-s="${path}" ${v ? 'checked' : ''}> ${label}</label>`;
     else input = `<input type="${o.type === 'number' ? 'text' : (o.type || 'text')}" ${o.type === 'number' ? 'inputmode="decimal" data-kind="number"' : ''} id="${id}" data-s="${path}" value="${esc(v)}" placeholder="${esc(o.placeholder || '')}" ${o.attrs || ''}>`;
@@ -536,6 +537,7 @@
       let v = t.type === 'checkbox' ? t.checked : t.value;
       if (t.dataset.kind === 'number') v = num(v);
       if (t.dataset.kind === 'lines') v = v.split('\n').map(x => x.trim()).filter(Boolean);
+      if (t.dataset.kind === 'faq') v = v.split(/\n\s*\n/).map(b => b.trim().split('\n')).filter(l => l[0] && l[0].trim()).map(l => ({ q: l[0].trim(), a: l.slice(1).join(' ').trim() }));
       setPath(sDraft, t.dataset.s, v);
       dirty = true;
     };
@@ -1038,7 +1040,10 @@
           ${sImage('heroImage', 'Foto da seção “Nossa história”', 'Aparece na seção “Nossa história” da página inicial.')}
         </div>
       </div>
-      <div class="card-a"><h3>Manifesto</h3><p class="hint">Frase de destaque na faixa verde (céu) da página inicial. Deixe vazio para esconder.</p>
+      <div class="card-a"><h3>Dúvidas frequentes</h3><p class="hint">Aparecem no fim da página inicial. Escreva a pergunta numa linha e a resposta na linha de baixo. Deixe uma linha em branco entre uma dúvida e outra.</p>
+        <div class="grid-a">${sField('faq', 'Perguntas e respostas', { full: true, type: 'faq' })}</div>
+      </div>
+      <div class="card-a"><h3>Manifesto</h3><p class="hint">Frase em itálico na seção “Nossa história” da página inicial. Deixe vazio para esconder.</p>
         <div class="grid-a">${sField('manifesto', 'Frase', { full: true, type: 'textarea', rows: 2 })}</div>
       </div>
       <div class="card-a"><h3>Sobre a loja</h3>

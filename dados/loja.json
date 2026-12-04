@@ -135,7 +135,29 @@
       "code": "ACONCHEGO27",
       "percent": 5,
       "firstPurchaseOnly": true
-    }
+    },
+    "faq": [
+      {
+        "q": "O site é seguro?",
+        "a": "Sim. Aqui você não digita dados de cartão nem cria senha: escolhe as peças, calcula o frete e finaliza a conversa com a gente pelo WhatsApp. O pagamento é combinado direto com a Aconchego."
+      },
+      {
+        "q": "Como faço o meu pedido?",
+        "a": "Escolha o tamanho, coloque na sacola e digite o seu CEP. O pedido chega pronto no nosso WhatsApp para confirmarmos com você."
+      },
+      {
+        "q": "Posso trocar ou devolver os produtos?",
+        "a": "Pode. Compras feitas pela internet podem ser devolvidas em até 7 dias depois do recebimento. Para trocar de tamanho, chame a gente no WhatsApp com o código do pedido."
+      },
+      {
+        "q": "Como funciona o frete?",
+        "a": "Enviamos para todo o Brasil por PAC e SEDEX. O valor aparece assim que você digita o CEP, na página do produto ou na sacola. Em Goiânia e região, também dá para pedir a retirada via Uber."
+      },
+      {
+        "q": "Qual é o prazo de entrega?",
+        "a": "Depende do CEP e da forma de envio. O prazo aparece junto com o valor do frete, antes de você finalizar o pedido."
+      }
+    ]
   },
   "categories": [
     {

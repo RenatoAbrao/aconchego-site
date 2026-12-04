@@ -55,7 +55,7 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 2. O site precisa continuar estático, sem recursos que dependam de servidor.
 3. Nunca coloque segredos no repositório, porque ele é público.
 4. Depois de `git push`, o GitHub Pages publica em cerca de 1 minuto.
-5. Ao mudar CSS ou JS, troque o número `?v=` nos links de `index.html` e `admin/index.html` (ex.: `?v=20261129d` → `?v=20261130a`). Sem isso, o navegador de quem já visitou pode mostrar a versão antiga por um tempo.
+5. Ao mudar CSS ou JS, troque o número `?v=` nos links de `index.html` e `admin/index.html` (ex.: `?v=20261203a` → `?v=20261204a`). Sem isso, o navegador de quem já visitou pode mostrar a versão antiga por um tempo.
 6. **Modo escuro:** `js/tema.js` (carregado no `<head>` da loja e da área interna) põe `data-theme="dark"` no `<html>`. Sem escolha salva segue o celular; o botão de lua/sol guarda a escolha em `localStorage.tema`. As cores de texto usam `--ink`, `--ink2`, `--vink`, `--on` e `--on2`; a paleta escura fica no fim de `css/style.css` e `admin/admin.css`. Ao criar estilo novo, use essas variáveis em vez de cor fixa.
 
 ## Marca
@@ -86,3 +86,10 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 
 - 27–28/11/2026: site criado. Primeiro com servidor Node, depois convertido para GitHub Pages, como a floricultura.
 - O programa `cloudflared` (túnel da Cloudflare) foi instalado no computador durante um teste e não é usado. Pode ser desinstalado com `winget uninstall Cloudflare.cloudflared`.
+
+## Visual limpo da vitrine (03/12/2026)
+- Inspirado em prints que a dona mandou: cartões brancos (foto, nome + ♥, preço, botão cheio "Eu quero!"), títulos em duas partes (itálico pequeno + palavra grande cinza-clara: "mais amados", "pijamas românticos", "dúvidas frequentes").
+- Início: céu verde compacto → "mais amados" (produtos marcados como Mais amado) → coleções com 4 peças e botão "Carregar mais" → dúvidas frequentes → vantagens → nossa história (com o manifesto em citação) → Instagram.
+- Favoritos (♥) ficam no aparelho da cliente (`localStorage.favoritos`), página `#/favoritos`.
+- Dúvidas frequentes: `settings.faq` [{q, a}], editáveis em Textos e fotos (pergunta numa linha, resposta na outra, linha em branco entre elas).
+- Celular sem a barra de atalhos de baixo; botão redondo do WhatsApp com "Precisa de ajuda?". Rodapé claro com ícones das redes.

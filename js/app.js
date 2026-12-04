@@ -222,7 +222,7 @@
     $('#nav').innerHTML = links.map(([h, t, c]) => `<a href="${h}" class="${c || ''}">${esc(t)}</a>`).join('');
     $('#mobileMenu').innerHTML = `
       <div class="drawer__head"><span class="logo__name" style="font-size:32px;padding:0">${esc(s.storeName)}</span><button class="icon-btn" data-close aria-label="Fechar">${ICON.close}</button></div>
-      <nav>${links.map(([h, t, c]) => `<a href="${h}" class="${c || ''}">${esc(t)}</a>`).join('')}</nav>
+      <nav>${links.map(([h, t, c]) => `<a href="${h}" class="${c || ''}">${esc(t)}</a>`).join('')}<a href="#/favoritos">Favoritos ♥</a></nav>
       <div class="mm-foot">
         <a class="btn btn--wa" href="${waUrl(s.whatsappMessage)}" target="_blank" rel="noopener">${ICON.wa} WhatsApp</a>
         <button type="button" class="btn btn--outline mm-theme" data-theme-toggle data-theme-label></button>
@@ -231,7 +231,7 @@
     if (window.temaAtualizar) window.temaAtualizar();
     const wa = $('#waFloat');
     wa.href = waUrl(s.whatsappMessage);
-    wa.innerHTML = `${ICON.wa}<span>Comprar no WhatsApp</span>`;
+    wa.innerHTML = `<span class="wa-float__tip">Precisa de ajuda?</span><i class="wa-float__btn">${ICON.wa}</i>`;
 
     $('#tabbar').innerHTML = `
       <a href="#/" data-tab="home"><span class="ico">${ICON.home}</span><span>Início</span></a>
@@ -242,6 +242,11 @@
 
     const year = new Date().getFullYear();
     $('#footer').innerHTML = `
+      <div class="wrap footer__social">
+        ${s.instagram ? `<a href="${igUrl()}" target="_blank" rel="noopener" aria-label="Instagram">${ICON.ig}</a>` : ''}
+        <a href="${waUrl(s.whatsappMessage)}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>
+        <a href="#/favoritos" aria-label="Favoritos">${ICON.heart}</a>
+      </div>
       <div class="wrap footer__grid">
         <div>
           <a href="#/" class="logo"><span class="logo__name">${esc(s.storeName)}</span><span class="logo__tag">${esc(s.logoTag || '')}</span></a>
@@ -258,6 +263,7 @@
             <li>${ICON.wa}<a href="${waUrl(s.whatsappMessage)}" target="_blank" rel="noopener">${esc(fmtPhone(s.whatsapp))}</a></li>
             ${s.instagram ? `<li>${ICON.ig}<a href="${igUrl()}" target="_blank" rel="noopener">@${esc(s.instagram)}</a></li>` : ''}
             <li>${ICON.chat}<a href="#/contato">Fale com a gente</a></li>
+            <li>${ICON.heart}<a href="#/favoritos">Meus favoritos</a></li>
           </ul>
         </div>
         <div>
@@ -337,6 +343,20 @@
   });
 
   /* ================================================== componentes */
+  let favs = (() => { try { return JSON.parse(localStorage.getItem('favoritos') || '[]').filter(x => typeof x === 'string'); } catch { return []; } })();
+  const isFav = id => favs.includes(id);
+  const heartBtn = p => `<button type="button" class="fav ${isFav(p.id) ? 'on' : ''}" data-fav="${esc(p.id)}" aria-pressed="${isFav(p.id)}" aria-label="${isFav(p.id) ? 'Tirar dos favoritos' : 'Salvar nos favoritos'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z"/></svg></button>`;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-fav]');
+    if (!b) return;
+    e.preventDefault();
+    const id = b.dataset.fav, on = !isFav(id);
+    favs = on ? [...favs, id] : favs.filter(x => x !== id);
+    try { localStorage.setItem('favoritos', JSON.stringify(favs)); } catch { /* sem localStorage */ }
+    $$(`[data-fav="${CSS.escape(id)}"]`).forEach(x => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.setAttribute('aria-label', on ? 'Tirar dos favoritos' : 'Salvar nos favoritos'); });
+    toast(on ? '♥ Salvo nos favoritos <a href="#/favoritos" style="text-decoration:underline">Ver</a>' : 'Tirado dos favoritos');
+    if (currentPath() === '/favoritos' && !on) render();
+  });
   const stockLeft = p => (p.trackStock && p.stock ? Object.values(p.stock).reduce((t, n) => t + (Number(n) || 0), 0) : null);
   function card(p) {
     const imgs = p.images && p.images.length ? p.images.slice(0, 2) : [placeholder(p.category)];
@@ -350,22 +370,35 @@
           <span class="card__badges">
             ${p.soldOut ? '<span class="badge badge--out">Esgotado</span>' : ''}
             ${off ? `<span class="badge badge--off">-${off}%</span>` : ''}
-            ${p.featured && !p.soldOut ? '<span class="badge badge--love">♥ Mais amado</span>' : ''}
           </span>
           ${last ? `<span class="card__last">${left === 1 ? 'Última peça' : `Últimas ${left} peças`}</span>` : ''}
         </a>
         <div class="card__body">
           <div class="card__cat">${esc(catName(p.category))}</div>
-          <a href="#/produto/${p.id}" class="card__name">${esc(p.name)}</a>
+          <div class="card__top"><a href="#/produto/${p.id}" class="card__name">${esc(p.name)}</a>${heartBtn(p)}</div>
           ${priceHtml(p)}
-          ${off ? `<div class="save">Você economiza ${brl(p.oldPrice - p.price)}</div>` : ''}
-          <a href="#/produto/${p.id}" class="card__cta">${p.soldOut ? 'Avise-me quando voltar' : 'Escolher tamanho'}</a>
+          <a href="#/produto/${p.id}" class="card__cta">${p.soldOut ? 'Avise-me' : 'Eu quero!'}</a>
         </div>
       </article>`;
   }
   const priceHtml = p => `<div class="price"><span class="price__now">${brl(p.price)}</span>${p.oldPrice > p.price ? `<span class="price__old">${brl(p.oldPrice)}</span>` : ''}</div>`;
   const gridHtml = list => list.length ? `<div class="grid">${list.map(card).join('')}</div>`
     : `<div class="empty"><h3>Em breve, <em>mais aconchego</em> por aqui</h3><p>Enquanto isso, fale com a gente no WhatsApp.</p><a class="btn btn--wa" href="${waUrl(S().whatsappMessage)}" target="_blank" rel="noopener">${ICON.wa} Chamar no WhatsApp</a></div>`;
+  // "Pijamas Românticos" → itálico "pijamas" + "românticos" grande; "Pantufas" → "nossas" + "pantufas"
+  const duo = (small, big) => `<h2 class="duo"><em>${esc(small)}</em><span>${esc(big)}</span></h2>`;
+  const catDuo = name => { const m = String(name).match(/^(Pijamas?)\s+(?:de\s+)?(.+)$/i); return m ? duo(m[1].toLowerCase(), m[2].toLowerCase()) : duo('nossas', String(name).toLowerCase()); };
+  const FAQ_PADRAO = [
+    { q: 'O site é seguro?', a: 'Sim. Aqui você não digita dados de cartão nem cria senha: escolhe as peças, calcula o frete e finaliza a conversa com a gente pelo WhatsApp. O pagamento é combinado direto com a Aconchego.' },
+    { q: 'Como faço o meu pedido?', a: 'Escolha o tamanho, coloque na sacola e digite o seu CEP. O pedido chega pronto no nosso WhatsApp para confirmarmos com você.' },
+    { q: 'Posso trocar ou devolver os produtos?', a: 'Pode. Compras feitas pela internet podem ser devolvidas em até 7 dias depois do recebimento. Para trocar de tamanho, chame a gente no WhatsApp com o código do pedido.' },
+    { q: 'Como funciona o frete?', a: 'Enviamos para todo o Brasil por PAC e SEDEX. O valor aparece assim que você digita o CEP, na página do produto ou na sacola. Em Goiânia e região, também dá para pedir a retirada via Uber.' },
+    { q: 'Qual é o prazo de entrega?', a: 'Depende do CEP e da forma de envio. O prazo aparece junto com o valor do frete, antes de você finalizar o pedido.' }
+  ];
+  const faqHtml = () => {
+    const list = (Array.isArray(S().faq) && S().faq.length ? S().faq : FAQ_PADRAO).filter(f => f && f.q);
+    return list.length ? `<section class="faq"><div class="wrap">${duo('dúvidas', 'frequentes')}
+      <div class="faq__list">${list.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a || '')}</p></details>`).join('')}</div></div></section>` : '';
+  };
   const richTitle = t => esc(t).replace(/\*(.+?)\*/g, '<em>$1</em>');
   const signature = () => S().signature ? `<span class="signature"><small>by</small>${esc(S().signature)}</span>` : '';
 
@@ -380,8 +413,18 @@
     const cats = store.categories
       .map(c => ({ c, list: store.products.filter(p => p.category === c.slug).sort((a, b) => rank(a) - rank(b)) }))
       .filter(x => x.list.length);
+    const PAGE = 4;
+    const loved = store.products.filter(p => p.featured && !p.soldOut).slice(0, 4);
     let onScroll = null, focusIo = null;
     function mount() {
+      $('#app').addEventListener('click', e => {
+        const b = e.target.closest('[data-more]');
+        if (!b) return;
+        const sec = b.closest('.feed__sec');
+        const rest = $$('.card[hidden]', sec);
+        rest.slice(0, PAGE).forEach(c => { c.hidden = false; c.classList.add('in'); if (focusIo) focusIo.observe(c); });
+        if (rest.length <= PAGE) b.parentElement.remove();
+      });
       const notice = $('#catNotice');
       if (!notice) return;
       let current = '', first = true, timer;
@@ -441,24 +484,24 @@
       <div class="cat-notice" id="catNotice" aria-live="polite"></div>
 
       <div class="feed" id="colecoes">
+        ${loved.length ? `
+          <section class="feed__sec feed__sec--top">
+            <div class="wrap">
+              <div class="feed__head">${duo('mais', 'amados')}</div>
+              <div class="grid grid--feed">${loved.map(card).join('')}</div>
+            </div>
+          </section>` : ''}
         ${cats.length ? cats.map(({ c, list }) => `
           <section class="feed__sec" id="cat-${c.slug}" data-cat="${c.slug}">
             <div class="wrap">
-              <div class="feed__head"><h2>${esc(c.name)}</h2>${c.description ? `<p>${esc(c.description)}</p>` : ''}<span class="feed__count">${list.length} ${list.length === 1 ? 'peça' : 'peças'}</span></div>
-              <div class="grid grid--feed">${list.map(card).join('')}</div>
+              <div class="feed__head">${catDuo(c.name)}${c.description ? `<p>${esc(c.description)}</p>` : ''}</div>
+              <div class="grid grid--feed">${list.map((p, i) => card(p).replace('<article class="card', `<article ${i >= PAGE ? 'hidden ' : ''}class="card`)).join('')}</div>
+              ${list.length > PAGE ? `<div class="more"><button type="button" class="more__btn" data-more>Carregar mais</button></div>` : ''}
             </div>
           </section>`).join('') : `<section class="section"><div class="wrap">${gridHtml([])}</div></section>`}
       </div>
 
-      ${s.manifesto ? `
-      <section class="manifesto">
-        ${sky(2, 3)}
-        <div class="wrap">
-          <span class="eyebrow">${esc(s.storeName)}</span>
-          <blockquote class="words">${esc(s.manifesto).split(/\s+/).map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ')}</blockquote>
-          ${signature()}
-        </div>
-      </section>` : ''}
+      ${faqHtml()}
 
       <section class="perks">
         <div class="wrap perks__grid" style="padding-left:24px;padding-right:24px">
@@ -476,6 +519,7 @@
             <span class="eyebrow">Nossa história</span>
             <h2>${richTitle(s.aboutTitle)}</h2>
             <p>${esc(s.aboutText)}</p>
+            ${s.manifesto ? `<blockquote class="about__quote">${esc(s.manifesto)}</blockquote>` : ''}
             ${signature()}
             <a href="#/contato" class="link-arrow" style="margin-top:18px">Fale com a gente</a>
           </div>
@@ -912,6 +956,16 @@
     };
   }
 
+  function viewFavs() {
+    const list = favs.map(getProduct).filter(Boolean);
+    return {
+      title: 'Favoritos',
+      html: `<section class="section favs"><div class="wrap">
+        <div class="feed__head">${duo('meus', 'favoritos')}<p>${list.length ? 'As peças que você marcou com ♥ ficam guardadas aqui, neste aparelho.' : 'Toque no ♥ de uma peça para guardar aqui.'}</p></div>
+        ${list.length ? `<div class="grid grid--feed">${list.map(card).join('')}</div>` : `<div class="more"><a class="more__btn" href="#/colecoes">Ver as coleções</a></div>`}
+      </div></section>${faqHtml()}`
+    };
+  }
   function viewContact() {
     const s = S();
     return {
@@ -959,6 +1013,7 @@
     else if (path === '/checkout') v = viewCheckout();
     else if ((m = path.match(/^\/pedido\/([\w-]+)$/))) v = viewSuccess(m[1]);
     else if (path === '/contato') v = viewContact();
+    else if (path === '/favoritos') v = viewFavs();
     else v = viewNotFound();
 
     const app = $('#app');
