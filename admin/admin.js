@@ -735,6 +735,8 @@
             <div class="field"><label>Categoria</label><select data-f="category">${D.categories.map(c => `<option value="${c.slug}" ${d.category === c.slug ? 'selected' : ''}>${esc(c.name)}${c.hidden ? ' (fora do site)' : ''}</option>`).join('')}</select></div>
             ${f('code', 'Código', { placeholder: 'Ex.: PL08', hint: 'Aparece no site e na mensagem do WhatsApp.' })}
             ${f('price', 'Preço (R$)', { attrs: 'inputmode="decimal"', placeholder: '149,90', hint: 'Em branco, o site mostra “Consulte o valor”.' })}
+            ${f('line', 'Linha (opcional)', { placeholder: 'Ex.: Linha Premium' })}
+            ${f('note', 'Aviso de tamanho (opcional)', { full: true, textarea: true, rows: 2, hint: 'Aparece em destaque na página da peça.' })}
             ${f('oldPrice', 'Preço “de” (promoção)', { attrs: 'inputmode="decimal"', hint: 'Aparece riscado. Se você baixar o preço, o painel pergunta se é promoção e preenche sozinho.' })}
             ${G ? f('cost', 'Custo por peça (R$) · privado', { attrs: 'inputmode="decimal"', hint: 'Só você vê. Usado no lucro e no valor do estoque.' }) : ''}
             ${f('weight', 'Peso com embalagem (gramas)', { type: 'number', attrs: 'step="1" min="1"', hint: 'Usado para calcular o frete. Pijama ≈ 300g · Kit ≈ 550g' })}
@@ -755,6 +757,7 @@
             ${ck('active', 'Visível na loja')}
             ${ck('featured', 'Mostrar em “Mais amados”')}
             ${ck('soldOut', 'Esgotado')}
+            ${ck('sobConsulta', 'Confirmar disponibilidade no WhatsApp (sem sacola)')}
           </div>
         </div>
         <div class="modal__foot">
@@ -904,6 +907,7 @@
             .map(o => ({ name: String(o.name).trim(), values: String(o.values).split(',').map(v => v.trim()).filter(Boolean) }))
             .filter(o => o.name && o.values.length),
           featured: !!d.featured, soldOut: !!d.soldOut, active: d.active !== false,
+          line: String(d.line || '').trim(), note: String(d.note || '').trim(), sobConsulta: !!d.sobConsulta,
           weight: Math.max(1, Math.round(num(d.weight) || 300)),
           trackStock: !!d.trackStock,
           stock: d.trackStock ? stock : {}

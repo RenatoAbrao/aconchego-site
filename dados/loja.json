@@ -238,7 +238,7 @@
       "description": "Conjunto curto: camisa de botões com manga curta e short, com estampa de cerejas e laços.",
       "details": "",
       "images": [
-        "fotos/pl01-1.jpg",
+        "fotos/pl01-capa.jpg",
         "fotos/pl01-2.jpg"
       ],
       "options": [
@@ -325,7 +325,7 @@
       "description": "Conjunto curto: camisa de botões com manga curta e short, com listras fininhas e lacinhos rosa.",
       "details": "",
       "images": [
-        "fotos/pl04-1.jpg",
+        "fotos/pl04-capa.jpg",
         "fotos/pl04-2.jpg"
       ],
       "options": [
@@ -354,7 +354,7 @@
       "description": "Conjunto curto: camisa de botões com manga curta e short, com estampa de cavalinhos e laços.",
       "details": "",
       "images": [
-        "fotos/pl05-1.jpg",
+        "fotos/pl05-capa.jpg",
         "fotos/pl05-2.jpg"
       ],
       "options": [
@@ -454,6 +454,195 @@
           ]
         }
       ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 400
+    },
+    {
+      "id": "pantufa-flor-azul",
+      "code": "PT01",
+      "name": "Pantufa Flor Azul",
+      "category": "pantufas",
+      "line": "Linha Premium",
+      "price": 99.9,
+      "oldPrice": 0,
+      "description": "Pantufa de pelúcia azul com laço rosa, florzinha e o bordado “cute”, de solado alto.",
+      "details": "",
+      "note": "Modelo bem avantajado: peça dois números acima do seu. Se você calça 36, peça o 38.",
+      "sobConsulta": true,
+      "images": [
+        "fotos/pt01.jpg"
+      ],
+      "options": [],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 400
+    },
+    {
+      "id": "pantufa-laco-cacau",
+      "code": "PT02",
+      "name": "Pantufa Laço Cacau",
+      "category": "pantufas",
+      "line": "Linha Premium",
+      "price": 99.9,
+      "oldPrice": 0,
+      "description": "Pantufa de pelúcia em amarelo suave e cacau, com laços de fita e solado alto.",
+      "details": "",
+      "note": "Modelo bem avantajado: peça dois números acima do seu. Se você calça 36, peça o 38.",
+      "sobConsulta": true,
+      "images": [
+        "fotos/pt02.jpg"
+      ],
+      "options": [],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 400
+    },
+    {
+      "id": "pantufa-hello-creme",
+      "code": "PT03",
+      "name": "Pantufa Hello Creme",
+      "category": "pantufas",
+      "line": "Linha Premium",
+      "price": 99.9,
+      "oldPrice": 0,
+      "description": "Pantufa de pelúcia creme com cachorrinho de laço e o detalhe “Hello!”, de solado alto.",
+      "details": "",
+      "note": "Modelo bem avantajado: peça dois números acima do seu. Se você calça 36, peça o 38.",
+      "sobConsulta": true,
+      "images": [
+        "fotos/pt03.jpg"
+      ],
+      "options": [],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 400
+    },
+    {
+      "id": "pantufa-hello-preta",
+      "code": "PT04",
+      "name": "Pantufa Hello Preta",
+      "category": "pantufas",
+      "line": "Linha Premium",
+      "price": 99.9,
+      "oldPrice": 0,
+      "description": "Pantufa de pelúcia preta com cachorrinho de laço e o detalhe “Hello!”, de solado alto.",
+      "details": "",
+      "note": "Modelo bem avantajado: peça dois números acima do seu. Se você calça 36, peça o 38.",
+      "sobConsulta": true,
+      "images": [
+        "fotos/pt04.jpg"
+      ],
+      "options": [],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 400
+    },
+    {
+      "id": "pantufa-flor-rosa",
+      "code": "PT05",
+      "name": "Pantufa Flor Rosa",
+      "category": "pantufas",
+      "line": "Linha Premium",
+      "price": 99.9,
+      "oldPrice": 0,
+      "description": "Pantufa de pelúcia rosa com laço creme, florzinha e solado alto.",
+      "details": "",
+      "note": "Modelo bem avantajado: peça dois números acima do seu. Se você calça 36, peça o 38.",
+      "sobConsulta": true,
+      "images": [
+        "fotos/pt05.jpg"
+      ],
+      "options": [],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 400
+    },
+    {
+      "id": "pantufa-laco-caramelo",
+      "code": "PT06",
+      "name": "Pantufa Laço Caramelo",
+      "category": "pantufas",
+      "line": "Linha Premium",
+      "price": 99.9,
+      "oldPrice": 0,
+      "description": "Pantufa de pelúcia em tons de caramelo, com laços de fita e solado alto.",
+      "details": "",
+      "note": "Modelo bem avantajado: peça dois números acima do seu. Se você calça 36, peça o 38.",
+      "sobConsulta": true,
+      "images": [
+        "fotos/pt06.jpg"
+      ],
+      "options": [],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 400
+    },
+    {
+      "id": "pantufa-ursinho-coral",
+      "code": "PT07",
+      "name": "Pantufa Ursinho Coral",
+      "category": "pantufas",
+      "line": "Linha Premium",
+      "price": 99.9,
+      "oldPrice": 0,
+      "description": "Chinelo de quarto coral com laço, babado e ursinho.",
+      "details": "",
+      "note": "",
+      "sobConsulta": true,
+      "images": [
+        "fotos/pt07.jpg"
+      ],
+      "options": [],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 400
+    },
+    {
+      "id": "pantufa-laco-delicado",
+      "code": "PT08",
+      "name": "Pantufa Laço Delicado",
+      "category": "pantufas",
+      "line": "Linha Essencial",
+      "price": 89.9,
+      "oldPrice": 0,
+      "description": "Chinelo de quarto em tecido creme com laço duplo em bege e rosa.",
+      "details": "",
+      "note": "",
+      "sobConsulta": true,
+      "images": [
+        "fotos/pt08.jpg"
+      ],
+      "options": [],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 400
+    },
+    {
+      "id": "pantufa-nuvem-rosa-pt09",
+      "code": "PT09",
+      "name": "Pantufa Nuvem Rosa",
+      "category": "pantufas",
+      "line": "Linha Essencial",
+      "price": 89.9,
+      "oldPrice": 0,
+      "description": "Chinelo de quarto de pelúcia rosa, com tiras cruzadas.",
+      "details": "",
+      "note": "",
+      "sobConsulta": true,
+      "images": [
+        "fotos/pt09.jpg"
+      ],
+      "options": [],
       "featured": false,
       "soldOut": false,
       "active": true,
@@ -782,7 +971,7 @@
       ],
       "featured": false,
       "soldOut": false,
-      "active": true,
+      "active": false,
       "weight": 400
     },
     {
@@ -807,7 +996,7 @@
       ],
       "featured": false,
       "soldOut": false,
-      "active": true,
+      "active": false,
       "weight": 400
     }
   ]

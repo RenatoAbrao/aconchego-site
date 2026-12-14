@@ -965,3 +965,7 @@ html[data-theme="dark"] .footer { background: var(--card); }
 .pdp__code { margin: -4px 0 12px; }
 .price__ask { font-weight: 500; color: var(--vink); }
 .card .price__ask { font-size: 15px; }
+
+.card__avail { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.pdp__avail { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+.alert--size { font-weight: 500; }
