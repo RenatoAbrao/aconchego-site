@@ -69,6 +69,7 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 - **Fontes:** Cormorant Garamond (nome e títulos), Great Vibes (só a assinatura), Jost (textos).
 - **Tom:** minimalista e romântico, com empoderamento feminino.
 - **Coleções no site (13/12/2026, divididas por tipo de peça):** Mãe & Filha ("Laços que combinam"), Pausas Leves (conjuntos curtos e estampados), Noites Aconchegantes (conjuntos longos), Infantil (título "Pequenos Aconchegos") e Pantufas (título "Conforto aos Pés"). Românticos, Clássicos e Bichinhos estão **ocultas, não apagadas**. Coleção sem produto mostra "Em breve".
+- **Preços (13/12/2026):** conjunto curto R$ 99,90; manga longa R$ 109,90; infantil R$ 84,90; mãe & filha R$ 189,90. Usar nas peças novas.
 - **Produtos:** cada um tem nome próprio e código (`code`): PL01… (Pausas Leves), NA01… (Noites Aconchegantes). Preço 0 = o site mostra "Consulte o valor" e só oferece o WhatsApp. O estampado de letras (PL06, "Doce Luxo") **não** deve ser descrito com nome de outra marca.
 - **Foco:** só pijamas femininos, de mãe e filha, infantis e pantufas. Não falar de casa/decoração nos textos (o slogan "O prazer de estar em casa" fica).
 - A seção de lançamentos/novidades foi removida a pedido.
