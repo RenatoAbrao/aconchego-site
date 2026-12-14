@@ -14,7 +14,7 @@
     "instagramText": "Novos pijamas, pantufas e combinações de mãe e filha em primeira mão.",
     "whatsapp": "5562999639020",
     "whatsappMessage": "Olá, Débora! Vim pelo site da Aconchego e gostaria de mais informações ✨",
-    "instagram": "aconchegohomewear",
+    "instagram": "aconchegohomwear_",
     "pickupAddress": "Goiânia - GO (endereço enviado pelo WhatsApp)",
     "uber": {
       "enabled": true,
@@ -498,6 +498,156 @@
       "soldOut": false,
       "active": true,
       "weight": 400
+    },
+    {
+      "id": "cerejinha",
+      "code": "IN01",
+      "name": "Cerejinha",
+      "category": "infantil",
+      "price": 84.9,
+      "oldPrice": 0,
+      "description": "Pijama infantil curto: camisa de botões com manga curta e short, com estampa de cerejas.",
+      "details": "",
+      "images": [
+        "fotos/in01.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "2",
+            "4",
+            "6",
+            "8",
+            "10",
+            "12"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 220
+    },
+    {
+      "id": "coracaozinho",
+      "code": "IN02",
+      "name": "Coraçãozinho",
+      "category": "infantil",
+      "price": 84.9,
+      "oldPrice": 0,
+      "description": "Pijama infantil curto: camisa de botões com manga curta e short, listrado em azul e rosa com corações.",
+      "details": "",
+      "images": [
+        "fotos/in02.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "2",
+            "4",
+            "6",
+            "8",
+            "10",
+            "12"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 220
+    },
+    {
+      "id": "contando-carneirinhos",
+      "code": "IN03",
+      "name": "Contando Carneirinhos",
+      "category": "infantil",
+      "price": 84.9,
+      "oldPrice": 0,
+      "description": "Pijama infantil curto: camisa de botões com manga curta e short, rosa com estampa de carneirinhos.",
+      "details": "",
+      "images": [
+        "fotos/in03.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "2",
+            "4",
+            "6",
+            "8",
+            "10",
+            "12"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 220
+    },
+    {
+      "id": "vaquinha-soneca",
+      "code": "IN04",
+      "name": "Vaquinha Soneca",
+      "category": "infantil",
+      "price": 84.9,
+      "oldPrice": 0,
+      "description": "Pijama infantil curto: camisa de botões com manga curta e short, com estampa de vaquinhas e malhado em preto e branco.",
+      "details": "",
+      "images": [
+        "fotos/in04.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "2",
+            "4",
+            "6",
+            "8",
+            "10",
+            "12"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 220
+    },
+    {
+      "id": "algodao-doce",
+      "code": "IN05",
+      "name": "Algodão-Doce",
+      "category": "infantil",
+      "price": 84.9,
+      "oldPrice": 0,
+      "description": "Pijama infantil curto: camisa de botões com manga curta e short, listrado em rosa e branco.",
+      "details": "",
+      "images": [
+        "fotos/in05.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "2",
+            "4",
+            "6",
+            "8",
+            "10",
+            "12"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 220
     },
     {
       "id": "pantufa-flor-azul",
