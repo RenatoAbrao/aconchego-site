@@ -80,7 +80,7 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 ## Pendências
 
 - [x] WhatsApp real no site (14/12/2026): 62 99963-9020, vendedora Débora.
-- [x] Instagram real no site (14/12/2026): @aconchegohomwear_ (escrito assim, sem o "e" de home). O material em `identidade-visual/` ainda usa @aconchegohomewear.
+- [x] Instagram real no site (14/12/2026): @aconchegohomewear_ (com o _ no final). O material em `identidade-visual/` ainda usa @aconchegohomewear.
 - [ ] Conferir a tabela de frete com os preços reais dos Correios saindo do CEP da loja.
 - [ ] Cadastrar as fotos reais dos produtos e a foto do destaque principal.
 - [ ] Configurar o Google Ads (ID AW-… e rótulo da conversão) em *Cupom & contato*.
