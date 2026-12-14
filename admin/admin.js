@@ -1136,6 +1136,7 @@
           ${sField('whatsapp', 'Número com DDI e DDD', { placeholder: '5562999999999', hint: 'Só números: 55 + DDD + número. Ex.: 5562988887777' })}
           ${sField('instagram', 'Instagram (sem @)', { placeholder: 'suamarca' })}
           ${sField('whatsappMessage', 'Mensagem automática do botão de WhatsApp', { full: true })}
+          ${sField('seller', 'Nome de quem atende (aparece em Contato)')}
         </div>
       </div>
       <div class="card-a"><h3>Google Ads</h3><p class="hint">No Google Ads, vá em Metas › Conversões › Nova ação de conversão › Site e copie a “tag do Google”. O ID começa com AW-. O rótulo aparece no snippet do evento (depois da barra em send_to: 'AW-XXXX/<b>rótulo</b>'). A conversão é contada quando a cliente finaliza o pedido pelo WhatsApp.</p>

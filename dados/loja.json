@@ -12,8 +12,8 @@
     "aboutText": "A Aconchego nasceu do desejo de fazer do descanso um momento só seu. Cada pijama e cada pantufa são escolhidos com olhar delicado e um propósito: vestir mulheres que cuidam de tudo e que merecem, também, ser cuidadas. E porque o amor também se veste junto, criamos pijamas para mães e filhas dividirem esses momentos.",
     "instagramTitle": "Vem fazer parte do nosso aconchego",
     "instagramText": "Novos pijamas, pantufas e combinações de mãe e filha em primeira mão.",
-    "whatsapp": "5562999999999",
-    "whatsappMessage": "Olá! Vim pelo site da Aconchego e gostaria de mais informações ✨",
+    "whatsapp": "5562999639020",
+    "whatsappMessage": "Olá, Débora! Vim pelo site da Aconchego e gostaria de mais informações ✨",
     "instagram": "aconchegohomewear",
     "pickupAddress": "Goiânia - GO (endereço enviado pelo WhatsApp)",
     "uber": {
@@ -157,7 +157,8 @@
         "q": "Qual é o prazo de entrega?",
         "a": "Depende do CEP e da forma de envio. O prazo aparece junto com o valor do frete, antes de você finalizar o pedido."
       }
-    ]
+    ],
+    "seller": "Débora"
   },
   "categories": [
     {
@@ -228,6 +229,45 @@
     }
   ],
   "products": [
+    {
+      "id": "amor-em-dobro",
+      "code": "MF01",
+      "name": "Amor em Dobro",
+      "category": "mae-e-filha",
+      "price": 189.9,
+      "oldPrice": 0,
+      "description": "Conjuntos combinando para mãe e filha: camisa de botões com manga curta e short, listrados em rosa e branco.",
+      "details": "O preço é do par: um conjunto para a mãe e um para a filha",
+      "images": [
+        "fotos/mf01.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho mãe",
+          "values": [
+            "P",
+            "M",
+            "G",
+            "GG"
+          ]
+        },
+        {
+          "name": "Tamanho filha",
+          "values": [
+            "2",
+            "4",
+            "6",
+            "8",
+            "10",
+            "12"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 550
+    },
     {
       "id": "doce-aconchego",
       "code": "PL01",
@@ -910,7 +950,7 @@
       ],
       "featured": false,
       "soldOut": false,
-      "active": true,
+      "active": false,
       "weight": 550
     },
     {
@@ -946,7 +986,7 @@
       ],
       "featured": false,
       "soldOut": false,
-      "active": true,
+      "active": false,
       "weight": 550
     },
     {

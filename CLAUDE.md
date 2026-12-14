@@ -79,7 +79,8 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 
 ## Pendências
 
-- [ ] Trocar o WhatsApp provisório (5562999999999) e o Instagram provisório (@aconchegohomewear) em *Cupom & contato*.
+- [x] WhatsApp real no site (14/12/2026): 62 99963-9020, vendedora Débora.
+- [ ] Confirmar o Instagram (@aconchegohomewear ainda é provisório) em *Cupom & contato*.
 - [ ] Conferir a tabela de frete com os preços reais dos Correios saindo do CEP da loja.
 - [ ] Cadastrar as fotos reais dos produtos e a foto do destaque principal.
 - [ ] Configurar o Google Ads (ID AW-… e rótulo da conversão) em *Cupom & contato*.

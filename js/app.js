@@ -986,7 +986,7 @@
         <section class="section" style="padding-top:8px"><div class="wrap">
           <div class="contact-cards">
             <a class="contact-card" href="${waUrl(s.whatsappMessage)}" target="_blank" rel="noopener">
-              <div class="contact-card__icon">${ICON.wa}</div><h3>WhatsApp</h3><p>${esc(fmtPhone(s.whatsapp))}<br>Pedidos e atendimento</p><span class="btn btn--wa">Chamar agora</span>
+              <div class="contact-card__icon">${ICON.wa}</div><h3>WhatsApp</h3><p>${esc(fmtPhone(s.whatsapp))}<br>${s.seller ? 'Vendedora: ' + esc(s.seller) : 'Pedidos e atendimento'}</p><span class="btn btn--wa">Chamar agora</span>
             </a>
             ${s.instagram ? `<a class="contact-card" href="${igUrl()}" target="_blank" rel="noopener">
               <div class="contact-card__icon">${ICON.ig}</div><h3>Instagram</h3><p>@${esc(s.instagram)}<br>Inspirações todos os dias</p><span class="btn btn--outline">Seguir</span>
