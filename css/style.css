@@ -953,3 +953,15 @@ html[data-theme="dark"] .footer { background: var(--card); }
   .wa-float__btn { width: 56px; height: 56px; }
   .wa-float .wa-float__tip { font-size: 13.5px; padding: 7px 12px; }
 }
+
+/* coleções: nome grande e a frase embaixo */
+.duo--col { line-height: 1.05; text-align: center; }
+.duo--col span { font-size: clamp(36px, 6vw, 68px); line-height: 1; }
+.duo--col em { font-size: clamp(21px, 2.6vw, 28px); margin-top: 6px; }
+.feed__soon { text-align: center; color: var(--muted); margin: 0; }
+.feed__soon a { text-decoration: underline; color: var(--vink); }
+.card__code, .pdp__code { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.card__code { margin-top: 2px; }
+.pdp__code { margin: -4px 0 12px; }
+.price__ask { font-weight: 500; color: var(--vink); }
+.card .price__ask { font-size: 15px; }

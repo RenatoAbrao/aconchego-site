@@ -68,8 +68,9 @@ Este repositório é PÚBLICO: **nunca salve senhas, chaves ou tokens aqui.**
 - **Área interna:** fonte padrão do sistema, sem letras estilizadas; abre numa página de menu com um botão por função; no celular os formulários viram página inteira com "← Voltar".
 - **Fontes:** Cormorant Garamond (nome e títulos), Great Vibes (só a assinatura), Jost (textos).
 - **Tom:** minimalista e romântico, com empoderamento feminino.
-- **Coleções no site (mesmo padrão de nome):** Pijamas Mãe & Filha, Pijamas Românticos, Pijamas Clássicos, Pijamas de Bichinhos e Pantufas. No menu aparecem curtas (sem "Pijamas"). Infantil está **oculta, não apagada**.
-- **Foco:** só pijamas femininos, de mãe e filha e pantufas. Não falar de casa/decoração nos textos (o slogan "O prazer de estar em casa" fica).
+- **Coleções no site (13/12/2026, divididas por tipo de peça):** Mãe & Filha ("Laços que combinam"), Pausas Leves (conjuntos curtos e estampados), Noites Aconchegantes (conjuntos longos), Infantil (título "Pequenos Aconchegos") e Pantufas (título "Conforto aos Pés"). Românticos, Clássicos e Bichinhos estão **ocultas, não apagadas**. Coleção sem produto mostra "Em breve".
+- **Produtos:** cada um tem nome próprio e código (`code`): PL01… (Pausas Leves), NA01… (Noites Aconchegantes). Preço 0 = o site mostra "Consulte o valor" e só oferece o WhatsApp. O estampado de letras (PL06, "Doce Luxo") **não** deve ser descrito com nome de outra marca.
+- **Foco:** só pijamas femininos, de mãe e filha, infantis e pantufas. Não falar de casa/decoração nos textos (o slogan "O prazer de estar em casa" fica).
 - A seção de lançamentos/novidades foi removida a pedido.
 - **Cupom:** ACONCHEGO27, 5% na primeira compra, editável em *Cupom & contato*. **Não é divulgado no site** (a pedido); vale no checkout para quem tiver o código. Fica em `settings.coupon` no `dados/loja.json`. O site bloqueia o segundo uso só no mesmo aparelho (localStorage); o cupom vai escrito no pedido do WhatsApp para a Débora conferir.
 - **Identidade visual:** PDF e imagens das redes em `identidade-visual/` (só no computador, fora do Git). Para gerar de novo: `node identidade-visual/fonte/gerar.mjs`.

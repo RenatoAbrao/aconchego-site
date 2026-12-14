@@ -109,7 +109,7 @@
     L.push('*Itens*');
     for (const i of items) {
       const st = selText(i.sel);
-      L.push(`• ${i.qty}x ${i.product.name}${st ? ' (' + st + ')' : ''} — ${brl(i.product.price * i.qty)}`);
+      L.push(`• ${i.qty}x ${i.product.name}${i.product.code ? ' [' + i.product.code + ']' : ''}${st ? ' (' + st + ')' : ''} — ${brl(i.product.price * i.qty)}`);
     }
     L.push('');
     L.push(`Subtotal: ${brl(subtotal)}`);

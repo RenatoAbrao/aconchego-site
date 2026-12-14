@@ -628,14 +628,14 @@
     function draw() {
       const q = filter.q.toLowerCase();
       const filtered = !!(q || filter.cat);
-      const items = D.products.filter(p => (!q || p.name.toLowerCase().includes(q)) && (!filter.cat || p.category === filter.cat));
+      const items = D.products.filter(p => (!q || (p.name + ' ' + (p.code || '')).toLowerCase().includes(q)) && (!filter.cat || p.category === filter.cat));
       list.innerHTML = items.length ? items.map(p => `
         <div class="prow ${p.active === false || catHidden(p.category) ? 'inactive' : ''}" data-id="${p.id}">
           <img src="${esc(imgSrc((p.images || [])[0]))}" alt="">
           <div>
-            <div class="prow__name">${esc(p.name)}</div>
+            <div class="prow__name">${esc(p.name)}${p.code ? ` <small>· ${esc(p.code)}</small>` : ''}</div>
             <div class="prow__meta">
-              <span>${esc(catName(p.category))}</span><span>·</span><b style="color:var(--ink2)">${brl(p.price)}</b>
+              <span>${esc(catName(p.category))}</span><span>·</span><b style="color:var(--ink2)">${p.price > 0 ? brl(p.price) : 'Sem preço'}</b>
               ${p.oldPrice > p.price ? `<s>${brl(p.oldPrice)}</s><span class="badge badge--promo">Promoção</span>` : ''}
               ${p.trackStock ? `<span class="badge ${stockTotal(p) ? '' : 'badge--out'}">Estoque: ${stockTotal(p)}</span>` : ''}
               ${catHidden(p.category) ? '<span class="badge">Coleção fora do site</span>' : ''}
@@ -671,6 +671,7 @@
       if (act === 'dup') {
         const copy = clone(p);
         copy.name = p.name + ' (cópia)';
+        delete copy.code;
         copy.id = uniqueSlug(copy.name, D.products.map(x => x.id));
         copy.active = false;
         D.products.splice(idx + 1, 0, copy);
@@ -698,7 +699,7 @@
   function openEditor(product) {
     const isNew = !product;
     const d = product ? clone(product) : {
-      name: '', category: (D.categories.find(c => !c.hidden) || D.categories[0] || {}).slug || '', price: '', oldPrice: '', weight: 300,
+      name: '', code: '', category: (D.categories.find(c => !c.hidden) || D.categories[0] || {}).slug || '', price: '', oldPrice: '', weight: 300,
       description: '', details: '', images: [],
       options: [{ name: 'Tamanho', values: ['P', 'M', 'G', 'GG'] }],
       featured: false, soldOut: false, active: true
@@ -706,7 +707,7 @@
     d.options = (d.options || []).map(o => ({ name: o.name, values: Array.isArray(o.values) ? o.values.join(', ') : o.values }));
     d.stock = Object.assign({}, d.stock || {});
     d.cost = product ? mv(costOf(product.id)) : '';
-    d.price = mv(d.price); d.oldPrice = mv(d.oldPrice);
+    d.price = Number(d.price) > 0 ? mv(d.price) : ''; d.oldPrice = mv(d.oldPrice);
     let changed = false;
 
     const wrap = document.createElement('div');
@@ -732,7 +733,8 @@
           <div class="grid-a">
             ${f('name', 'Nome do produto', { full: true, placeholder: 'Ex.: Pijama Rendado Rosé' })}
             <div class="field"><label>Categoria</label><select data-f="category">${D.categories.map(c => `<option value="${c.slug}" ${d.category === c.slug ? 'selected' : ''}>${esc(c.name)}${c.hidden ? ' (fora do site)' : ''}</option>`).join('')}</select></div>
-            ${f('price', 'Preço (R$)', { attrs: 'inputmode="decimal"', placeholder: '149,90' })}
+            ${f('code', 'Código', { placeholder: 'Ex.: PL08', hint: 'Aparece no site e na mensagem do WhatsApp.' })}
+            ${f('price', 'Preço (R$)', { attrs: 'inputmode="decimal"', placeholder: '149,90', hint: 'Em branco, o site mostra “Consulte o valor”.' })}
             ${f('oldPrice', 'Preço “de” (promoção)', { attrs: 'inputmode="decimal"', hint: 'Aparece riscado. Se você baixar o preço, o painel pergunta se é promoção e preenche sozinho.' })}
             ${G ? f('cost', 'Custo por peça (R$) · privado', { attrs: 'inputmode="decimal"', hint: 'Só você vê. Usado no lucro e no valor do estoque.' }) : ''}
             ${f('weight', 'Peso com embalagem (gramas)', { type: 'number', attrs: 'step="1" min="1"', hint: 'Usado para calcular o frete. Pijama ≈ 300g · Kit ≈ 550g' })}
@@ -868,7 +870,6 @@
       const sv = e.target.closest('[data-save]');
       if (sv) {
         if (!String(d.name).trim()) { toast('Dê um nome ao produto.'); $('[data-f="name"]', wrap).focus(); return; }
-        if (!(num(d.price) > 0)) { toast('Informe o preço.'); $('[data-f="price"]', wrap).focus(); return; }
         const newPrice = round2(num(d.price));
         let oldPrice = round2(num(d.oldPrice));
         const prevPrice = product ? round2(num(product.price)) : 0;
@@ -892,6 +893,7 @@
         const clean = {
           id: product ? product.id : uniqueSlug(d.name, D.products.map(x => x.id)),
           name: String(d.name).trim(),
+          code: String(d.code || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, ''),
           category: d.category,
           price: round2(num(d.price)),
           oldPrice: round2(num(d.oldPrice)),
@@ -948,8 +950,9 @@
         <div class="cat-row" data-i="${i}" style="${c.hidden ? 'opacity:.6' : ''}">
           <img src="${esc(imgSrc(c.image))}" alt="">
           <div class="fields">
-            <div class="field"><label>Nome</label><input type="text" data-c="name" value="${esc(c.name)}"></div>
-            <div class="field"><label>Descrição</label><textarea data-c="description" rows="2">${esc(c.description)}</textarea></div>
+            <div class="field"><label>Nome no menu</label><input type="text" data-c="name" value="${esc(c.name)}"></div>
+            <div class="field"><label>Título na página (opcional)</label><input type="text" data-c="title" value="${esc(c.title || '')}" placeholder="Se vazio, usa o nome do menu"></div>
+            <div class="field"><label>Frase abaixo do título</label><textarea data-c="description" rows="2">${esc(c.description)}</textarea></div>
             <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
               <label class="check"><input type="checkbox" data-c="visible" ${c.hidden ? '' : 'checked'}> Mostrar no site</label>
               <label class="check">Cor de fundo <input type="color" data-c="color" value="${esc(c.color || '#E8DDD1')}"></label>
@@ -1007,7 +1010,7 @@
         const name = String(c.name || '').trim();
         if (!name) continue;
         const slug = c.slug || uniqueSlug(name, out.map(x => x.slug).concat(cats.map(x => x.slug).filter(Boolean)));
-        out.push({ slug, name, description: String(c.description || ''), image: c.image || '', color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#E8DDD1', hidden: !!c.hidden });
+        out.push({ slug, name, title: String(c.title || '').trim(), description: String(c.description || ''), image: c.image || '', color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color : '#E8DDD1', hidden: !!c.hidden });
       }
       const before = D.categories;
       D.categories = out;
@@ -1348,12 +1351,14 @@
       let nome = m[2], sel = {};
       const ps = nome.match(/^(.*)\s+\((.+)\)$/);
       if (ps) { nome = ps[1]; sel = selOf(ps[2]); }
-      const p = findProd(nome), qtd = +m[1] || 1;
+      const cod = nome.match(/\s*\[([\w-]+)\]/);
+      if (cod) nome = nome.replace(cod[0], '');
+      const p = (cod && D.products.find(x => x.code === cod[1])) || findProd(nome), qtd = +m[1] || 1;
       o.itens.push({ id: p ? p.id : '', nome: p ? p.name : nome.trim(), sel, qtd, preco: round2(money(m[3]) / qtd) });
     }
     if (!o.itens.length) {
-      const m = t.match(/interesse no\s+\*?(.+?)\*?(?:\s*\(([^)]+)\))?(?:\s*—\s*(\d+)\s*unidades)?\s*—\s*R\$\s*([\d.,]+)/i);
-      if (m) { const p = findProd(m[1]); o.itens.push({ id: p ? p.id : '', nome: p ? p.name : m[1].trim(), sel: selOf(m[2]), qtd: +m[3] || 1, preco: money(m[4]) }); o.origem = 'produto'; }
+      const m = t.match(/interesse no\s+\*?(.+?)\*?(?:\s*\[([\w-]+)\])?(?:\s*\(([^)]+)\))?(?:\s*—\s*(\d+)\s*unidades)?\s*—\s*(?:R\$\s*([\d.,]+)|valor a consultar)/i);
+      if (m) { const p = (m[2] && D.products.find(x => x.code === m[2])) || findProd(m[1]); o.itens.push({ id: p ? p.id : '', nome: p ? p.name : m[1].trim(), sel: selOf(m[3]), qtd: +m[4] || 1, preco: money(m[5] || '') }); o.origem = 'produto'; }
     }
     const sub = t.match(/Subtotal:\s*R\$\s*([\d.,]+)/); if (sub) o.subtotal = money(sub[1]);
     const cup = t.match(/Cupom\s+(\S+)[^\n]*?R\$\s*([\d.,]+)/); if (cup) { o.cupom = cup[1]; o.desconto = money(cup[2]); }

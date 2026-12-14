@@ -162,11 +162,45 @@
   "categories": [
     {
       "slug": "mae-e-filha",
-      "name": "Pijamas Mãe & Filha",
-      "description": "Laços que se vestem juntos: peças combinando para criar memórias.",
+      "name": "Mãe & Filha",
+      "description": "Laços que combinam",
       "image": "",
       "color": "#D9B9B1",
       "hidden": false
+    },
+    {
+      "slug": "pausas-leves",
+      "image": "",
+      "color": "#D9B9B1",
+      "name": "Pausas Leves",
+      "description": "Conjuntos curtos e estampados",
+      "hidden": false
+    },
+    {
+      "slug": "noites-aconchegantes",
+      "image": "",
+      "color": "#C6AE96",
+      "name": "Noites Aconchegantes",
+      "description": "Conjuntos longos",
+      "hidden": false
+    },
+    {
+      "slug": "infantil",
+      "name": "Infantil",
+      "description": "Pijamas infantis",
+      "image": "",
+      "color": "#E8DDD1",
+      "hidden": false,
+      "title": "Pequenos Aconchegos"
+    },
+    {
+      "slug": "pantufas",
+      "name": "Pantufas",
+      "description": "Pantufas",
+      "image": "",
+      "color": "#E8DDD1",
+      "hidden": false,
+      "title": "Conforto aos Pés"
     },
     {
       "slug": "romanticos",
@@ -174,7 +208,7 @@
       "description": "Rendas, laços e tons suaves para noites delicadas e cheias de charme.",
       "image": "",
       "color": "#E8DDD1",
-      "hidden": false
+      "hidden": true
     },
     {
       "slug": "classicos",
@@ -182,7 +216,7 @@
       "description": "Modelagens atemporais, botões e listras: elegância que não pede licença.",
       "image": "",
       "color": "#C6AE96",
-      "hidden": false
+      "hidden": true
     },
     {
       "slug": "bichinhos",
@@ -190,26 +224,241 @@
       "description": "Estampas leves e divertidas para quem leva a vida com bom humor.",
       "image": "",
       "color": "#E8DDD1",
-      "hidden": false
-    },
-    {
-      "slug": "pantufas",
-      "name": "Pantufas",
-      "description": "Pezinhos quentinhos e macios do sofá até a cama.",
-      "image": "",
-      "color": "#E8DDD1",
-      "hidden": false
-    },
-    {
-      "slug": "infantil",
-      "name": "Infantil",
-      "description": "Conforto e fofura para os pequenos sonharem tranquilos.",
-      "image": "",
-      "color": "#E8DDD1",
       "hidden": true
     }
   ],
   "products": [
+    {
+      "id": "doce-aconchego",
+      "code": "PL01",
+      "name": "Doce Aconchego",
+      "category": "pausas-leves",
+      "price": 0,
+      "oldPrice": 0,
+      "description": "Conjunto curto: camisa de botões com manga curta e short, com estampa de cerejas e laços.",
+      "details": "",
+      "images": [
+        "fotos/pl01-1.jpg",
+        "fotos/pl01-2.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "P",
+            "M",
+            "G",
+            "GG"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 300
+    },
+    {
+      "id": "leveza",
+      "code": "PL02",
+      "name": "Leveza",
+      "category": "pausas-leves",
+      "price": 0,
+      "oldPrice": 0,
+      "description": "Conjunto curto: camisa de botões com manga curta e short, com estampa de borboletas e laços azuis.",
+      "details": "",
+      "images": [
+        "fotos/pl02-1.jpg",
+        "fotos/pl02-2.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "P",
+            "M",
+            "G",
+            "GG"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 300
+    },
+    {
+      "id": "doce-pausa",
+      "code": "PL03",
+      "name": "Doce Pausa",
+      "category": "pausas-leves",
+      "price": 0,
+      "oldPrice": 0,
+      "description": "Conjunto curto: camisa de botões com manga curta e short, listrado em rosa e branco.",
+      "details": "",
+      "images": [
+        "fotos/pl03-1.jpg",
+        "fotos/pl03-2.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "P",
+            "M",
+            "G",
+            "GG"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 300
+    },
+    {
+      "id": "lacos-e-sonhos",
+      "code": "PL04",
+      "name": "Laços & Sonhos",
+      "category": "pausas-leves",
+      "price": 0,
+      "oldPrice": 0,
+      "description": "Conjunto curto: camisa de botões com manga curta e short, com listras fininhas e lacinhos rosa.",
+      "details": "",
+      "images": [
+        "fotos/pl04-1.jpg",
+        "fotos/pl04-2.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "P",
+            "M",
+            "G",
+            "GG"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 300
+    },
+    {
+      "id": "pequeno-encanto",
+      "code": "PL05",
+      "name": "Pequeno Encanto",
+      "category": "pausas-leves",
+      "price": 0,
+      "oldPrice": 0,
+      "description": "Conjunto curto: camisa de botões com manga curta e short, com estampa de cavalinhos e laços.",
+      "details": "",
+      "images": [
+        "fotos/pl05-1.jpg",
+        "fotos/pl05-2.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "P",
+            "M",
+            "G",
+            "GG"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 300
+    },
+    {
+      "id": "doce-luxo",
+      "code": "PL06",
+      "name": "Doce Luxo",
+      "category": "pausas-leves",
+      "price": 0,
+      "oldPrice": 0,
+      "description": "Conjunto curto: camisa de botões com manga curta e short, com estampa de letras em rosa.",
+      "details": "",
+      "images": [
+        "fotos/pl06-1.jpg",
+        "fotos/pl06-2.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "P",
+            "M",
+            "G",
+            "GG"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 300
+    },
+    {
+      "id": "doce-encanto",
+      "code": "PL07",
+      "name": "Doce Encanto",
+      "category": "pausas-leves",
+      "price": 0,
+      "oldPrice": 0,
+      "description": "Conjunto curto: camisa de botões com manga curta e short, com listras coloridas e corações.",
+      "details": "",
+      "images": [
+        "fotos/pl07-1.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "P",
+            "M",
+            "G",
+            "GG"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 300
+    },
+    {
+      "id": "calmaria",
+      "code": "NA01",
+      "name": "Calmaria",
+      "category": "noites-aconchegantes",
+      "price": 0,
+      "oldPrice": 0,
+      "description": "Conjunto longo azul-marinho: camisa de botões com manga longa e calça, com vivos brancos.",
+      "details": "",
+      "images": [
+        "fotos/na01-1.jpg",
+        "fotos/na01-2.jpg"
+      ],
+      "options": [
+        {
+          "name": "Tamanho",
+          "values": [
+            "P",
+            "M",
+            "G",
+            "GG"
+          ]
+        }
+      ],
+      "featured": false,
+      "soldOut": false,
+      "active": true,
+      "weight": 400
+    },
     {
       "id": "pijama-rendado-rose",
       "name": "Pijama Rendado Rosé",
@@ -230,7 +479,7 @@
           ]
         }
       ],
-      "featured": true,
+      "featured": false,
       "soldOut": false,
       "active": true,
       "weight": 300
@@ -280,7 +529,7 @@
           ]
         }
       ],
-      "featured": true,
+      "featured": false,
       "soldOut": false,
       "active": true,
       "weight": 300
@@ -355,7 +604,7 @@
           ]
         }
       ],
-      "featured": true,
+      "featured": false,
       "soldOut": false,
       "active": true,
       "weight": 300
@@ -409,7 +658,7 @@
       ],
       "featured": false,
       "soldOut": false,
-      "active": true,
+      "active": false,
       "weight": 200
     },
     {
@@ -436,7 +685,7 @@
       ],
       "featured": false,
       "soldOut": false,
-      "active": true,
+      "active": false,
       "weight": 200
     },
     {
@@ -470,7 +719,7 @@
           ]
         }
       ],
-      "featured": true,
+      "featured": false,
       "soldOut": false,
       "active": true,
       "weight": 550

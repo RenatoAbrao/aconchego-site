@@ -309,7 +309,7 @@
             <a href="#/produto/${i.p.id}"><img src="${esc(prodImg(i.p))}" alt=""></a>
             <div>
               <a href="#/produto/${i.p.id}" class="cart-item__name">${esc(i.p.name)}</a>
-              <div class="cart-item__sel">${esc(selText(i.sel))}</div>
+              <div class="cart-item__sel">${esc([i.p.code && 'Cód. ' + i.p.code, selText(i.sel)].filter(Boolean).join(' · '))}</div>
               <div class="cart-item__row">
                 <div class="qty qty--sm"><button type="button" data-dec aria-label="Diminuir">−</button><input type="number" value="${i.qty}" min="1" max="20" aria-label="Quantidade" data-qty><button type="button" data-inc aria-label="Aumentar">+</button></div>
                 <b class="price__now">${brl(i.p.price * i.qty)}</b>
@@ -376,17 +376,22 @@
         <div class="card__body">
           <div class="card__cat">${esc(catName(p.category))}</div>
           <div class="card__top"><a href="#/produto/${p.id}" class="card__name">${esc(p.name)}</a>${heartBtn(p)}</div>
+          ${p.code ? `<div class="card__code">Cód. ${esc(p.code)}</div>` : ''}
           ${priceHtml(p)}
           <a href="#/produto/${p.id}" class="card__cta">${p.soldOut ? 'Avise-me' : 'Eu quero!'}</a>
         </div>
       </article>`;
   }
-  const priceHtml = p => `<div class="price"><span class="price__now">${brl(p.price)}</span>${p.oldPrice > p.price ? `<span class="price__old">${brl(p.oldPrice)}</span>` : ''}</div>`;
+  const hasPrice = p => Number(p && p.price) > 0;
+  const codeTag = p => (p.code ? ` [${p.code}]` : '');
+  const priceHtml = p => !hasPrice(p)
+    ? '<div class="price"><span class="price__ask">Consulte o valor</span></div>'
+    : `<div class="price"><span class="price__now">${brl(p.price)}</span>${p.oldPrice > p.price ? `<span class="price__old">${brl(p.oldPrice)}</span>` : ''}</div>`;
   const gridHtml = list => list.length ? `<div class="grid">${list.map(card).join('')}</div>`
     : `<div class="empty"><h3>Em breve, <em>mais aconchego</em> por aqui</h3><p>Enquanto isso, fale com a gente no WhatsApp.</p><a class="btn btn--wa" href="${waUrl(S().whatsappMessage)}" target="_blank" rel="noopener">${ICON.wa} Chamar no WhatsApp</a></div>`;
   // "Pijamas Românticos" → itálico "pijamas" + "românticos" grande; "Pantufas" → "nossas" + "pantufas"
   const duo = (small, big) => `<h2 class="duo"><em>${esc(small)}</em><span>${esc(big)}</span></h2>`;
-  const catDuo = name => { const m = String(name).match(/^(Pijamas?)\s+(?:de\s+)?(.+)$/i); return m ? duo(m[1].toLowerCase(), m[2].toLowerCase()) : duo('nossas', String(name).toLowerCase()); };
+  const catHead = c => `<h2 class="duo duo--col"><span>${esc(String(c.title || c.name).toLowerCase())}</span>${c.description ? `<em>${esc(c.description)}</em>` : ''}</h2>`;
   const FAQ_PADRAO = [
     { q: 'O site é seguro?', a: 'Sim. Aqui você não digita dados de cartão nem cria senha: escolhe as peças, calcula o frete e finaliza a conversa com a gente pelo WhatsApp. O pagamento é combinado direto com a Aconchego.' },
     { q: 'Como faço o meu pedido?', a: 'Escolha o tamanho, coloque na sacola e digite o seu CEP. O pedido chega pronto no nosso WhatsApp para confirmarmos com você.' },
@@ -408,11 +413,11 @@
     const s = S();
     const feat = store.products.filter(p => p.featured).slice(0, 4);
     const mf = store.categories.find(c => c.slug === 'mae-e-filha');
-    const aboutImg = s.heroImage || (feat[1] && feat[1].images && feat[1].images[0]) || (mf && catImg(mf)) || heroPlaceholder();
+    const withPhoto = store.products.find(p => p.images && p.images.length);
+    const aboutImg = s.heroImage || (feat[1] && feat[1].images && feat[1].images[0]) || (withPhoto && withPhoto.images[0]) || (mf && catImg(mf)) || heroPlaceholder();
     const rank = p => (p.soldOut ? 2 : 0) - (p.featured ? 1 : 0);
     const cats = store.categories
-      .map(c => ({ c, list: store.products.filter(p => p.category === c.slug).sort((a, b) => rank(a) - rank(b)) }))
-      .filter(x => x.list.length);
+      .map(c => ({ c, list: store.products.filter(p => p.category === c.slug).sort((a, b) => rank(a) - rank(b)) }));
     const PAGE = 4;
     const loved = store.products.filter(p => p.featured && !p.soldOut).slice(0, 4);
     let onScroll = null, focusIo = null;
@@ -494,7 +499,8 @@
         ${cats.length ? cats.map(({ c, list }) => `
           <section class="feed__sec" id="cat-${c.slug}" data-cat="${c.slug}">
             <div class="wrap">
-              <div class="feed__head">${catDuo(c.name)}${c.description ? `<p>${esc(c.description)}</p>` : ''}</div>
+              <div class="feed__head">${catHead(c)}</div>
+              ${list.length ? '' : `<p class="feed__soon">Em breve por aqui ✦ <a href="${waUrl(`Olá! Quero saber sobre ${c.title || c.name}.`)}" target="_blank" rel="noopener">pergunte no WhatsApp</a></p>`}
               <div class="grid grid--feed">${list.map((p, i) => card(p).replace('<article class="card', `<article ${i >= PAGE ? 'hidden ' : ''}class="card`)).join('')}</div>
               ${list.length > PAGE ? `<div class="more"><button type="button" class="more__btn" data-more>Carregar mais</button></div>` : ''}
             </div>
@@ -588,6 +594,7 @@
         <div class="pdp__info">
           <div class="crumbs"><a href="#/">Início</a> / <a href="#/colecao/${p.category}">${esc(catName(p.category))}</a></div>
           <h1>${esc(p.name)}</h1>
+          ${p.code ? `<div class="pdp__code">Código ${esc(p.code)}</div>` : ''}
           ${priceHtml(p)}
           ${p.oldPrice > p.price ? `<p class="save save--lg">Você economiza ${brl(p.oldPrice - p.price)} (${Math.round((1 - p.price / p.oldPrice) * 100)}% OFF)</p>` : ''}
           <p class="scarce" id="scarce" hidden></p>
@@ -599,9 +606,9 @@
             </div>`).join('')}
           ${p.soldOut ? `<div class="alert">Este produto está esgotado no momento. Chame no WhatsApp para saber quando volta!</div>` : ''}
           <div class="buy-row">
-            ${p.soldOut ? '' : `<div class="qty"><button type="button" data-dec aria-label="Diminuir">−</button><input type="number" id="pQty" value="1" min="1" max="20" aria-label="Quantidade"><button type="button" data-inc aria-label="Aumentar">+</button></div>
+            ${p.soldOut || !hasPrice(p) ? '' : `<div class="qty"><button type="button" data-dec aria-label="Diminuir">−</button><input type="number" id="pQty" value="1" min="1" max="20" aria-label="Quantidade"><button type="button" data-inc aria-label="Aumentar">+</button></div>
             <button class="btn btn--primary" id="addBtn">${ICON.bag} Adicionar à sacola</button>`}
-            <a class="btn btn--wa" id="waBtn" target="_blank" rel="noopener" href="#">${ICON.wa} Comprar pelo WhatsApp</a>
+            <a class="btn btn--wa" id="waBtn" target="_blank" rel="noopener" href="#">${ICON.wa} ${hasPrice(p) ? 'Comprar pelo WhatsApp' : 'Consultar no WhatsApp'}</a>
           </div>
           <ul class="trust">
             <li>${ICON.truck}<span>Enviamos para todo o Brasil</span></li>
@@ -615,7 +622,7 @@
           </div>
           <div style="margin-top:26px">
             ${p.details ? `<details class="acc" open><summary>Detalhes do produto</summary><div>${esc(p.details)}</div></details>` : ''}
-            <details class="acc"><summary>Como comprar</summary><div>Escolha o tamanho, adicione à sacola e finalize informando seu CEP e endereço. Você será direcionada ao nosso WhatsApp com o pedido pronto para combinarmos o pagamento.${S().uber && S().uber.enabled ? '\n\nGoiânia e região: você pode pedir um Uber para retirar o pedido.' : ''}</div></details>
+            <details class="acc"><summary>Como comprar</summary><div>${hasPrice(p) ? 'Escolha o tamanho, adicione à sacola e finalize informando seu CEP e endereço. Você será direcionada ao nosso WhatsApp com o pedido pronto para combinarmos o pagamento.' : 'Escolha o tamanho e toque em Consultar no WhatsApp. A gente informa o valor, o frete e combina o pagamento.'}${S().uber && S().uber.enabled ? '\n\nGoiânia e região: você pode pedir um Uber para retirar o pedido.' : ''}</div></details>
           </div>
         </div>
       </div>
@@ -641,15 +648,15 @@
       let ref = shortRef();
       const updateWa = () => {
         const s = selText(sel);
-        const url = waUrl(`Olá! Tenho interesse no *${p.name}*${s ? ' (' + s + ')' : ''}${qty > 1 ? ' — ' + qty + ' unidades' : ''} — ${brl(p.price)}\n${location.href.split('#')[0]}#/produto/${p.id}\nCódigo: #${ref}`);
+        const url = waUrl(`Olá! Tenho interesse no *${p.name}*${codeTag(p)}${s ? ' (' + s + ')' : ''}${qty > 1 ? ' — ' + qty + ' unidades' : ''} — ${hasPrice(p) ? brl(p.price) : 'valor a consultar'}\n${location.href.split('#')[0]}#/produto/${p.id}\nPedido: #${ref}`);
         $$('#waBtn, #buybarWa').forEach(a => { a.href = url; });
       };
 
       // celular: barra fixa com preço e botão de compra
       const bar = $('#buybar');
       bar.innerHTML = `<div class="buybar__info"><small>${esc(p.name)}</small>${priceHtml(p)}</div>
-        ${p.soldOut ? '' : `<button type="button" class="btn btn--primary" id="buybarAdd">${ICON.bag} Adicionar</button>`}
-        <a class="btn btn--wa buybar__wa" id="buybarWa" target="_blank" rel="noopener" href="#" aria-label="Comprar pelo WhatsApp">${ICON.wa}</a>`;
+        ${p.soldOut || !hasPrice(p) ? '' : `<button type="button" class="btn btn--primary" id="buybarAdd">${ICON.bag} Adicionar</button>`}
+        <a class="btn btn--wa ${hasPrice(p) ? 'buybar__wa' : ''}" id="buybarWa" target="_blank" rel="noopener" href="#" aria-label="${hasPrice(p) ? 'Comprar' : 'Consultar'} pelo WhatsApp">${ICON.wa}${hasPrice(p) ? '' : ' Consultar'}</a>`;
       bar.hidden = false;
       $$('#waBtn, #buybarWa').forEach(a => a.addEventListener('click', () => {
         sendLead({ id: ref, ref, tipo: 'produto', itens: [{ id: p.id, nome: p.name, sel: { ...sel }, qtd: qty, preco: p.price }], subtotal: p.price * qty, total: p.price * qty });
@@ -1105,7 +1112,7 @@
       $('#app').innerHTML = `<div class="empty"><h3>Não foi possível carregar a loja</h3><p>${esc(e.message)}</p></div>`;
       return;
     }
-    cart = cart.filter(i => getProduct(i.id));
+    cart = cart.filter(i => hasPrice(getProduct(i.id)));
     renderChrome();
     setupAds();
     updateCartBadge();
